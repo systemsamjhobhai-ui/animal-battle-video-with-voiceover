@@ -37,3 +37,7 @@ Traces light paths around a non-rotating (Schwarzschild) black hole. Disk colour
     cd library/space && node space.mjs saturn /tmp/saturn 1080 1920 2 && python3 grade.py /tmp/saturn saturn.jpg .68
 
 Scenes: `earth`, `saturn`, `sun`, `galaxy`, `nebula`, `planets`. `label.mjs` adds the planet names. `land.png` is made from Natural Earth public-domain data (npm `world-atlas`). In `planets`, planet sizes are to scale; distances and the Sun are not.
+
+## Earth stops spinning (storyboard)
+
+Shots in `src/stop.js`: `?s=stop&n=hook|body|chaos|tsunami`. The Earth shots are `space.mjs spin|ruined`. `tools/storyboard.mjs` adds the spin arrow and builds the sheet. Output is in `renders/earth-stop/`.

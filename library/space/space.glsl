@@ -21,8 +21,26 @@ vec3 earth(vec3 n,vec3 L,vec3 v){float nl=dot(n,L),ld=land(n),lat=abs(n.y),q=fb(
  vec3 g=mix(vec3(.045,.10,.025),vec3(.16,.19,.06),smoothstep(.35,.65,q));g=mix(g,mix(vec3(.50,.34,.17),vec3(.68,.52,.31),q),clamp(dry*1.1+(q-.5)*.6,0.,1.));g=mix(g,vec3(.20,.19,.12),smoothstep(.72,.85,lat));g*=.75+.5*q2;
  float him=exp(-pow((la-(33.-(lon-76.)*.38+6.*(smoothstep(84.,92.,lon)*.9)))/2.2,2.))*smoothstep(70.,74.,lon)*smoothstep(99.,95.,lon);g=mix(g,vec3(.85),clamp(him*smoothstep(.42,.6,q2)*1.1,0.,1.));g=mix(g,vec3(.9),smoothstep(.91,.95,lat+.04*q));
  vec3 oc=mix(vec3(.006,.035,.10),vec3(.012,.07,.14),q);vec3 H=normalize(L-v);vec3 c=mix(oc,g,ld);c=mix(c,vec3(.88,.92,.96),smoothstep(.955,.975,lat+.03*q));
- vec3 cw=n*3.2;cw+=1.6*vec3(fb(cw+1.,4),fb(cw+5.,4)*.5,fb(cw+9.,4));float cl=smoothstep(.50,.74,fb(cw*vec3(1.,1.7,1.)*1.35,7)+.05*q2);float day=smoothstep(-.06,.28,nl);
- vec3 o=(c*max(nl,0.)*1.5+(1.-ld)*pow(max(dot(n,H),0.),90.)*vec3(1.,.85,.65)*1.1*(1.-cl))*day;o=mix(o,vec3(1.02,1.,.98)*(max(nl,0.)*1.35+.01),cl*.88*day);
+ 
+#if SC==7
+float run=smoothstep(.1,.0,ld)*0.;vec3 mud=mix(vec3(.20,.13,.07),vec3(.34,.23,.13),q);float fld=smoothstep(.42,.58,fb(n*6.+2.,5));c=mix(c,mix(mud,vec3(.05,.09,.10),fld),ld*.92);c=mix(c,vec3(.10,.12,.10),(1.-ld)*.55);
+#endif
+vec3 cw=n*3.2;
+#if SC==7
+cw=vec3(atan(n.x,n.z)*1.1,n.y*6.,2.);cw+=vec3(2.2*fb(vec3(cw.xy*.9,1.),5),1.9*fb(vec3(cw.xy*.9,7.),5),0.);
+#endif
+cw+=1.6*vec3(fb(cw+1.,4),fb(cw+5.,4)*.5,fb(cw+9.,4));float cl=smoothstep(.50,.74,fb(cw*vec3(1.,1.7,1.)*1.35,7)+.05*q2);
+#if SC==7
+cl=max(cl*1.1,smoothstep(.40,.66,fb(cw*vec3(1.,1.5,1.)*1.1+3.,7))*.95);cl=min(cl,1.);
+#endif
+float day=smoothstep(-.06,.28,nl);
+ vec3 o=(c*max(nl,0.)*1.5+(1.-ld)*pow(max(dot(n,H),0.),90.)*vec3(1.,.85,.65)*1.1*(1.-cl))*day;o=mix(o,
+#if SC==7
+mix(vec3(.42,.28,.17),vec3(.95,.80,.62),smoothstep(.35,.75,fb(cw*2.3,6)))
+#else
+vec3(1.02,1.,.98)
+#endif
+*(max(nl,0.)*1.35+.01),cl*.88*day);
  float ci=pow(smoothstep(.52,.78,fb(n*40.,4)),2.)*smoothstep(.4,.62,fb(n*9.+4.,3));o+=ld*ci*vec3(1.,.62,.25)*1.6*(1.-smoothstep(-.16,.04,nl))*(1.-cl*.8);
  float f=pow(1.-max(dot(n,-v),0.),3.2);o+=vec3(.18,.45,1.)*f*1.1*smoothstep(-.25,.35,nl)+vec3(1.,.35,.12)*f*.4*exp(-pow(nl/.1,2.));return o;}
 vec3 ringc(float r,out float a){a=0.;float g=fb(vec3(r*42.,1.,1.),5),g2=n3(vec3(r*190.,2.,2.));if(r>1.24&&r<1.53)a=.16+.22*g;if(r>1.53&&r<1.95)a=.72+.5*(g-.4);if(r>1.95&&r<2.03)a=.05;if(r>2.03&&r<2.27)a=.55+.25*(g-.5);a*=1.-.9*smoothstep(.006,.002,abs(r-2.214));a*=.82+.3*g2;a=clamp(a,0.,.97);return mix(vec3(.62,.50,.36),vec3(.95,.86,.70),g+.2*g2);}
@@ -31,6 +49,18 @@ vec3 cam(vec2 u,float f){return normalize(vec3(u,-f));}
 vec3 sEarth(vec2 u){vec3 d=cam(u,2.2),o=vec3(.06,.12,6.3),L=normalize(vec3(-.72,.42,.62));vec3 bg=stars(d,.03);float t=sph(o,d,1.);vec3 c=bg;float b=length(o-d*dot(o,d));vec3 cp=normalize(o-d*dot(o,d));if(t<0.)c+=vec3(.16,.42,1.)*exp(-(b-1.)*34.)*smoothstep(-.45,.5,dot(cp,L))*1.0;
  if(t>0.){vec3 n=o+d*t;n.yz=ro(-.30)*n.yz;vec3 l=L,v=d;l.yz=ro(-.30)*l.yz;v.yz=ro(-.30)*v.yz;float a=-1.36;n.xz=ro(a)*n.xz;l.xz=ro(a)*l.xz;v.xz=ro(a)*v.xz;c=earth(n,l,v);}
  vec3 mo=o-vec3(.66,2.02,-3.4);t=sph(mo,d,.27);if(t>0.){vec3 n=(mo+d*t)/.27;float m=smoothstep(.42,.6,fb(n*2.1+2.,5)),k=fb(n*14.,5);vec3 e=normalize(n+.35*(vec3(fb(n*18.,4),fb(n*18.+7.,4),fb(n*18.+3.,4))-.47));c=mix(vec3(.62,.60,.57),vec3(.25,.25,.26),m)*(.7+.6*k)*max(dot(e,L),0.)*1.3;}return c;}
+vec3 sStop(vec2 u){vec3 d=cam(u,2.35),o=vec3(0.,-.10,5.6),L=normalize(vec3(-.55,.35,.85));vec3 c=stars(d,.03);float t=sph(o,d,1.);vec3 cp=normalize(o-d*dot(o,d));float b=length(o-d*dot(o,d));
+#if SC==7
+ vec3 ac=vec3(.95,.48,.20);
+#else
+ vec3 ac=vec3(.16,.42,1.);
+#endif
+ if(t<0.)c+=ac*exp(-(b-1.)*30.)*smoothstep(-.6,.5,dot(cp,L));
+ if(t>0.){vec3 n=o+d*t;n.yz=ro(-.22)*n.yz;vec3 l=L,v=d;l.yz=ro(-.22)*l.yz;v.yz=ro(-.22)*v.yz;float a=-1.25;l.xz=ro(a)*l.xz;v.xz=ro(a)*v.xz;n.xz=ro(a)*n.xz;c=earth(n,l,v);
+#if SC==7
+ vec3 w=n*9.;float fl=pow(smoothstep(.66,.80,fb(w*2.2,5)),2.)*land(n);c+=vec3(1.6,.45,.08)*fl*1.4;c=mix(c,c*vec3(1.1,.9,.72),.6);
+#endif
+ }return c;}
 vec3 sSaturn(vec2 u){u=ro(.36)*u;vec3 d=cam(u,2.5);float e=.33;vec3 o=vec3(0.,0.,12.6);d.yz=ro(e)*d.yz;o.yz=ro(e)*o.yz;vec3 L=normalize(vec3(-.62,.30,.85));vec3 c=stars(d,.03);const float ob=.902;vec3 sc=vec3(1.,1./ob,1.);vec3 O=o*sc,D=d*sc;float l=length(D),t=sph(O,D/l,1.)/l;
  if(t>0.){vec3 p=o+d*t,n=normalize(p*sc*sc),m=normalize(p*sc);float nl=max(dot(n,L),0.);vec3 s=pow(surf(5,m),vec3(1.7))*1.2;float k=-p.y/L.y;float sh=1.;if(k>0.){vec3 r=p+L*k;float a;ringc(length(r),a);sh=1.-a*.85;}c=s*(pow(nl,.8)*1.35*sh+.006);c+=vec3(.9,.75,.5)*.05*pow(1.-max(dot(n,-d),0.),3.)*nl;}
  float k=-o.y/d.y;if(k>0.&&(t<0.||k<t)){vec3 p=o+d*k;float a;vec3 r=ringc(length(p),a);vec3 P=p*sc,S=L*sc;float ls=length(S),b=dot(P,S/ls),q=dot(P,P)-b*b;float sh=(b<0.)?smoothstep(.975,1.01,sqrt(q)):1.;c=mix(c,r*1.08*sh+.002,a);}
@@ -71,6 +101,8 @@ return sSun(u);
 return sGalaxy(u);
 #elif SC==4
 return sNebula(u);
+#elif SC>=6
+return sStop(u);
 #else
 return sPlanets(u);
 #endif
