@@ -28,6 +28,12 @@ Playwright with Chromium is needed.
 
 ## Black hole
 
-    node library/space/blackhole.mjs /tmp/bh.jpg 1080 1920 && python3 library/space/grade.py /tmp/bh library/renders/blackhole.jpg
+    node library/space/blackhole.mjs /tmp/bh.jpg 1080 1920 && python3 library/space/grade.py /tmp/bh library/renders/space/blackhole.jpg
 
 Traces light paths around a non-rotating (Schwarzschild) black hole. Disk colours and the nebula are artistic.
+
+## Space images
+
+    cd library/space && node space.mjs saturn /tmp/saturn 1080 1920 2 && python3 grade.py /tmp/saturn saturn.jpg .68
+
+Scenes: `earth`, `saturn`, `sun`, `galaxy`, `nebula`, `planets`. `label.mjs` adds the planet names. `land.png` is made from Natural Earth public-domain data (npm `world-atlas`). In `planets`, planet sizes are to scale; distances and the Sun are not.
