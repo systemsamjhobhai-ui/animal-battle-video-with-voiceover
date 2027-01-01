@@ -1,0 +1,27 @@
+# 7X 3D library
+
+People, props and a golden-hour beach set for vertical 3D shorts. Everything renders with three.js in headless Chromium.
+
+- `models/people/*.glb`: 10 rigged people in metres, Y up. They open in Blender and other glTF tools.
+- `src/props.js`: 6 firearm display props (outside shape only, no working parts) and 25 everyday objects, built in code.
+- `src/props2.js`: 13 more objects (rocket, robot, treasure chest, bicycle and others).
+- `brand/`: channel picture, banner (with and without text) and a mobile preview. Built by `src/brand.js` and `tools/art.mjs` with the Anton font (SIL OFL).
+- `src/people.js`: poses. Arm and leg IK, palm direction, finger curl, holding a prop.
+- `src/mat.js`: procedural PBR materials with wear, scratches and dirt.
+- `src/stage.js`: lighting, shadows, ambient occlusion, volumetric fog, bloom, grade, planar-reflection floor.
+- `src/beach.js`: eroded headland, animated reflective sea, foam, instanced grass and palms.
+
+## Render
+
+    npm install
+    node tools/render.mjs "s=people&w=1920&h=1080" renders/people.jpg
+    node tools/render.mjs "s=beach&w=720&h=1280" "frames/#.jpg" 0 6 24
+
+Scenes (`s=`): `people`, `guns`, `objects`, `objects2`, `beach`, `pfp`, `banner`, `person&n=girl` (add `&view=face`), `gun&n=akRifle`, `object&n=autoRickshaw`.
+Playwright with Chromium is needed.
+
+## Sources
+
+- The people are exports built by `tools/people.py` from MakeHuman data: npm `makehuman-data` 0.0.2 (body, clothes, hair, skins) and PyPI `makehuman` 1.3.2 (shape targets). The `makehuman-data` package labels its source files AGPL3. MakeHuman publishes its own terms for exported characters; read them before selling or redistributing the GLB files themselves.
+- The source data is not stored in this repository.
+- Props, materials, terrain and sea are original code. three.js is MIT.

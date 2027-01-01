@@ -1,0 +1,1 @@
+{ "name": "7x-3d-library", "private": true, "type": "module", "dependencies": { "three": "0.170.0" } }
