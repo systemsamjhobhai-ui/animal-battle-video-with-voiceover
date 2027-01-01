@@ -80,5 +80,5 @@ export async function beach({ W, H, dress, cast }) {
   s.update = t => { w.material.uniforms.t.value = t; const a = THREE.MathUtils.smootherstep(t / 7, 0, 1); s.cam.position.set(1.9 - 1.5 * a, 2.05 - .35 * a, (H > W ? 7.6 : 7.4) - 1.5 * a); s.cam.lookAt(.75 + .15 * a, 1.45, -4);
     palms.forEach((p, i) => { p.rotation.z = Math.sin(t * .9 + i * 1.7) * .012; p.rotation.x = Math.sin(t * .7 + i) * .008; }); ppl.forEach((p, i) => { p.rot('spine02', .012 * Math.sin(t * 1.6 + i)); p.rot('neck02', 0, .05 * Math.sin(t * .6 + i * 2)); });
     for (let i = 0; i < pn; i++) { pa[i * 3] = ((p0[i * 3] + 9 + t * .25 + Math.sin(t + i) * .08) % 18) - 9; pa[i * 3 + 1] = p0[i * 3 + 1] + Math.sin(t * .8 + i * 2) * .1; } pg.attributes.position.needsUpdate = true; };
-  s.update(0); return s;
+  s.people = ppl; s.update(0); return s;
 }
