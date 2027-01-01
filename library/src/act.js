@@ -1,9 +1,11 @@
 // Moving people: run cycle, airborne flailing, blends between poses. All are pure functions of time.
 import * as THREE from 'three';
 import { Person } from './people.js';
+import { face, hold, flee, trip, crawl, fallBack, to } from './life.js';
 const V = (...a) => new THREE.Vector3(...a), quat = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 const base = p => { p._r ||= p.b.root.position.clone(); p.b.root.position.copy(p._r); p._k ||= p.height / 1.75; return p._k; };
-export const jaw = (p, a) => p.rot('jaw', a);
+/** open mouth with the whole face behind it: a = .32 is a full shout */
+export const jaw = (p, a) => face(p, { scream: Math.min(1, Math.max(0, (a - .08) / .27)), fear: Math.min(1, a * 3.2) });
 export function run(p, ph) {
   const k = base(p); p.spine(.26, .2 * Math.sin(ph), 0); p.look(-.3, -.16 * Math.sin(ph), 0);
   p.b.root.position.y += (-.07 + .05 * Math.abs(Math.cos(ph))) * k;
@@ -23,3 +25,10 @@ export function hang(p, t, y) { const k = base(p); p.spine(-.12 + .06 * Math.sin
 export function blend(p, A, B, k) { A(p); const a = Object.entries(p.b).map(([n, b]) => [b, b.quaternion.clone(), b.position.clone()]); B(p); for (const [b, q, v] of a) { b.quaternion.copy(q.slerp(b.quaternion, k)); b.position.lerpVectors(v, b.position, k); } p.root.updateMatrixWorld(true); return p; }
 /** person inside a group that pivots at mid-body (pivot .55 of height) or at the feet (pivot 0) */
 export async function actor(s, n, pivot = .55, scale = 1) { const p = await Person.load(n), g = new THREE.Group(); g.add(p.root); p.root.position.y = -p.height * pivot; g.scale.setScalar(scale); g.p = p; (s.scene || s).add(g); return g; }
+
+/** people with jobs. list: [name, act, x, z, heading, {ph, v, t0, arms, back}]. acts: run, trip, back, crawl, or any pose in life.js (held, trembling) */
+export async function crowd(s, list) {
+  const L = []; for (const [n, act, x, z, ry = 0, o = {}] of list) L.push([await actor(s, n, 0), act, x, z, ry, o]);
+  return t => L.forEach(([g, act, x, z, ry, { ph = 0, v = 5.2, t0 = 0, scream, ...o }], i) => { const p = g.p; let d = 0; if (act === 'run') { flee(p, t * 14.5 + ph, o); d = v * t; } else if (act === 'trip') d = v * t0 + trip(p, t, t0, t * 14.5 + ph, { v, sd: i }); else if (act === 'crawl') { crawl(p, t * 8.5 + ph, t, i); d = .95 * t; } else if (act === 'back') { fallBack(p, t, t0, i); d = -.45 * Math.max(0, Math.min(t - t0, 1.1)); } else if (o.from) to(p, o.from, act, t, t0, t0 + .55, i); else hold(p, act, t, i);
+    g.position.set(x + Math.sin(ry) * d, 0, z + Math.cos(ry) * d); g.rotation.y = ry; const breath = .5 + .5 * Math.sin(t * 5.2 + i * 2.1); face(p, { scream: scream ?? .62 + .38 * breath, fear: 1, sob: act === 'plead' || act === 'cower' ? .7 : 0, t, sd: i }); });
+}
