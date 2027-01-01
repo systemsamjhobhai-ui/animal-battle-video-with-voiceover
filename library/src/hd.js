@@ -6,7 +6,7 @@ vec3 bmp(vec3 n,vec3 vp,float h,float k){vec3 a=dFdx(vp),b=dFdy(vp);vec3 r1=cros
 const patch = (m, key, f) => { if (m.userData.hd) return; m.userData.hd = 1; const o = m.onBeforeCompile; m.onBeforeCompile = (q, r) => { o?.call(m, q, r); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\n' + NO); f(q); }; m.customProgramCacheKey = () => 'hd' + key; m.needsUpdate = true; };
 const rep = (q, k, a, b) => { if (!q[k].includes(a)) throw Error('hd: no ' + a); q[k] = q[k].replace(a, b); };
 /** window mask comes from the metalness map; each box cell holds one ray-traced room */
-export function rooms(m, lit) { patch(m, 'room' + lit, q => {
+export function rooms(m, lit) { lit = m.userData.lit ?? lit; const mir = m.userData.mirror ? 1 : 0; patch(m, 'room' + lit + mir, q => {
   rep(q, 'vertexShader', '#include <common>', '#include <common>\nvarying vec3 vL,vE;varying float vI;');
   rep(q, 'vertexShader', '#include <begin_vertex>', `#include <begin_vertex>\nvL=position;{mat4 w=modelMatrix;vI=modelMatrix[3].x*.37+modelMatrix[3].z*.11;\n#ifdef USE_INSTANCING\nw=modelMatrix*instanceMatrix;vI+=float(gl_InstanceID)*1.618;\n#endif\nvE=(inverse(w)*vec4(cameraPosition,1.)).xyz;}`);
   rep(q, 'fragmentShader', '#include <common>', '#include <common>\nvarying vec3 vL,vE;varying float vI;');
@@ -16,9 +16,10 @@ export function rooms(m, lit) { patch(m, 'room' + lit, q => {
   float on=step(${(1 - lit).toFixed(2)},H1(id+3.));vec3 wall=mix(vec3(.62,.55,.45),vec3(.42,.52,.55),H1(id+5.));wall=mix(wall,vec3(.66,.42,.33),step(.8,H1(id+6.)));vec3 c=wall;
   if(tt.y<=t+1e-4)c=d.y>0.?vec3(.75)+on*vec3(5.,4.,2.6)*step(max(abs(p.x),abs(p.z)),.34):vec3(.2,.13,.08);
   else{float f=step(p.y,-.55+.55*H1(id+7.))*step(abs(side-.9*(H1(id+8.)-.5)),.42+.5*H1(id+11.));c=mix(c,vec3(.12,.08,.06)*(1.+H1(id+12.)*2.),f);float pic=step(abs(p.y-.45),.28)*step(abs(side+.5),.34);c=mix(c,.2+.6*vec3(H1(id+13.),H1(id+14.),H1(id+15.)),pic*(1.-f));}
+  ${m.userData.lit ? 'if(tt.y>t+1e-4){float sd2=tt.x<tt.z?p.z:p.x;vec2 g=vec2(sd2*5.5,(p.y+1.55)*2.6);float sh=step(.13,fract(g.y));vec2 i=vec2(floor(g.x*(1.+step(.5,H2(vec2(floor(g.y),id))))),floor(g.y));float hh=.45+.5*H2(i+id);float bx=step(fract(g.y),hh)*step(.1,fract(g.x*(1.+step(.5,H2(vec2(floor(g.y),id))))));vec3 pc=.42+.3*cos(6.28*(H2(i+id*3.)+vec3(0.,.33,.62)));pc=mix(vec3(dot(pc,vec3(.33))),pc,.6)*(.6+.6*H2(i+7.));pc=mix(pc,vec3(.62,.58,.5),step(.6,H2(i+id+2.)));c=mix(vec3(.32,.2,.12),mix(vec3(.14,.1,.08),pc*.85,bx),sh)*step(p.y,.95)+wall*step(.95,p.y);}' : ''}
   c*=mix(vec3(.16,.19,.23)*(1.25-dep),vec3(1.5,1.12,.7)*(1.2-.45*dep),on);
-  float u=abs(vL.x)>1.49?vL.z:vL.x,cu=step(.45,H1(id+17.)),w=.55+.8*H1(id+18.);float cm=cu*smoothstep(-.02,.02,abs(u)-w*.75);vec3 cc=.25+.6*vec3(H1(id+19.),H1(id+20.),H1(id+21.));cc*=.6+.4*sin(u*46.);float bl=step(.82,H1(id+22.))*step(.15,vL.y);cc=mix(cc,vec3(.7,.66,.56)*(.7+.3*step(.3,fract(vL.y*14.))),bl);cm=max(cm,bl);c=mix(c,cc*(.3+on*.55),cm);
-  totalEmissiveRadiance+=c*k*.62;metalnessFactor=mix(metalnessFactor,0.,k);roughnessFactor=mix(roughnessFactor,.07,k);normal=normalize(normal+k*.035*(vec3(H1(id+30.),H1(id+31.),H1(id+32.))-.5));}
+  float u=abs(vL.x)>1.49?vL.z:vL.x,cu=step(.45,H1(id+17.))*${m.userData.lit ? '0.' : '1.'},w=.55+.8*H1(id+18.);float cm=cu*smoothstep(-.02,.02,abs(u)-w*.75);vec3 cc=.25+.6*vec3(H1(id+19.),H1(id+20.),H1(id+21.));cc*=.6+.4*sin(u*46.);float bl=step(.82,H1(id+22.))*${m.userData.lit ? '0.' : '1.'}*step(.15,vL.y);cc=mix(cc,vec3(.7,.66,.56)*(.7+.3*step(.3,fract(vL.y*14.))),bl);cm=max(cm,bl);c=mix(c,cc*(.3+on*.55),cm);
+  totalEmissiveRadiance+=c*k*${mir ? '.3' : '.62'};metalnessFactor=mix(metalnessFactor,${mir ? '.8' : '0.'},k);${mir ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.45,.52),k);' : ''}roughnessFactor=mix(roughnessFactor,.07,k);normal=normalize(normal+k*.035*(vec3(H1(id+30.),H1(id+31.),H1(id+32.))-.5));}
   else{float g=F2(vec2(vL.x+vL.z,vL.y*.35)*2.3+id);diffuseColor.rgb*=.78+.42*g;}}`);
 }); }
 /** asphalt in world space. wet 0..1 sets how much of it is puddle */

@@ -58,3 +58,8 @@ Captions use the Anton font as a TTF (convert `assets/anton.woff2`, pass it with
 `tools/sfx.py voice.mp3 mix.wav sfx.wav` synthesises the sound effects and mixes them under the voice. Event times are written by hand from `tools/cut.mjs`, so change both together.
 
 `src/hd.js` upgrades each film scene after it is built: asphalt with cracks and mirror puddles, ray-traced rooms behind windows, cloth folds and skin glow. `LOOK` in `src/film.js` sets how many windows are lit and how wet the road is.
+
+### Buildings
+
+`src/arch.js` has six designs (heritage, flats, brick, tower, deco, modern). A `City` collects buildings, draws each kind of part as one instanced mesh, and ties every detail to a room cell so it stays attached when the building breaks up.
+Preview one with `?s=arch&film=1&n=heritage` (leave out `n` for all six). Stills are in `renders/buildings/`.
