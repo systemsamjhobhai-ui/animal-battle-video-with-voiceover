@@ -28,7 +28,7 @@ export function sparks(s, list, { color = [5, 2.1, .5], w = .018, g = 7, len = .
 }
 /** tumbling glass. f(i) -> {p, v, t} */
 export function glass(s, n, f, size = [.04, .22]) {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.4, 0, .6, -.2, 0, .05, .6, 0], 3)); g.computeVertexNormals(); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: '#cfe6ee', roughness: .05, metalness: .85, envMapIntensity: 3, side: THREE.DoubleSide, emissive: '#56707a', emissiveIntensity: .35 }), n), D = Array.from({ length: n }, (_, i) => ({ ...f(i), k: R(...size), w: [R(-14, 14), R(-14, 14), R(-9, 9)] })); im.frustumCulled = false; s.scene.add(im);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.4, 0, .6, -.2, 0, .05, .6, 0], 3)); g.computeVertexNormals(); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: '#cfe6ee', roughness: .05, metalness: .85, envMapIntensity: 3, side: THREE.DoubleSide, emissive: '#9dbcc8', emissiveIntensity: .55 }), n), D = Array.from({ length: n }, (_, i) => ({ ...f(i), k: R(...size), w: [R(-14, 14), R(-14, 14), R(-9, 9)] })); im.frustumCulled = false; s.scene.add(im);
   return t => { D.forEach((d, i) => { const q = t - (d.t || 0); O.position.set(d.p[0] + d.v[0] * q, Math.max(.02, d.p[1] + d.v[1] * q - 4 * q * q), d.p[2] + d.v[2] * q); O.rotation.set(d.w[0] * q, d.w[1] * q, d.w[2] * q); O.scale.setScalar(q > 0 ? d.k : 0); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.instanceMatrix.needsUpdate = true; };
 }
 /** dust ring racing outward along the ground */

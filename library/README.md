@@ -46,7 +46,7 @@ Shots in `src/stop.js`: `?s=stop&n=hook|body|chaos|tsunami`. The Earth shots are
 
 Shots are in `src/film.js`, acting in `src/act.js`, cut times in `tools/cut.mjs`, caption times in `tools/captions.py`.
 
-    node library/tools/film.mjs /tmp/f 900 1600 --workers 3      # all frames, resumes if stopped; --only a,b and --probe n for checks
+    node library/tools/film.mjs /tmp/f 1080 1920 --workers 4      # all frames, resumes if stopped; --only a,b and --probe n for checks
     python3 library/tools/captions.py cap.ass cap.srt
     ffmpeg -framerate 30 -i /tmp/f/%04d.jpg -i library/assets/earth-stop-voice.mp3 -vf "scale=1080:1920:flags=lanczos,ass=cap.ass" -t 37 out.mp4
 
@@ -56,3 +56,5 @@ Captions use the Anton font as a TTF (convert `assets/anton.woff2`, pass it with
 
 `src/fx.js` holds the visual effects (smoke and fire, blasts, sparks, glass, dust ring, rain, lightning, lens pass); the `FX` table in `src/film.js` layers them on each shot, and `SUB` sets how many sub-frames are averaged for motion blur.
 `tools/sfx.py voice.mp3 mix.wav sfx.wav` synthesises the sound effects and mixes them under the voice. Event times are written by hand from `tools/cut.mjs`, so change both together.
+
+`src/hd.js` upgrades each film scene after it is built: asphalt with cracks and mirror puddles, ray-traced rooms behind windows, cloth folds and skin glow. `LOOK` in `src/film.js` sets how many windows are lit and how wet the road is.
