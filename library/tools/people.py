@@ -237,7 +237,7 @@ def build(name, c):
         legs = [f for f in tg if all(arm[a] < .3 and v[a, 1] < hip + .6 for a in f[0])]; body_ = [f for f in tg if all(v[a, 1] > hip - 1.2 for a in f[0])]; zn = J('neck01')[2]
         kv = puff(sg, .1, 2); put('kurta_low', sg, kv, c['kurta'], 11, [kv[:, 1] - knee + .35]); put('churidar', legs, puff(legs, .06, 1), c['kurta'], 13, [v[:, 1] - J('foot.L')[1] - .15])
         put('kurta_top', body_, puff(body_, .16, 3), c['kurta'], 12, [np.where(arm > .3, -.12 - al, 1), v[:, 1] - hip + .3])
-        jt = [f for f in tg if all(v[a, 1] > hip - 2.2 and (v[a, 1] > hip or arm[a] < .3) for a in f[0])]; jv = puff(jt, .3, 6); a2 = smooth(ar, tg, 14); rn = np.hypot(jv[:, 0], (jv[:, 2] - zn) * .9); put('jacket', jt, jv, c['jacket'], 14, [.3 - a2, jv[:, 1] - hip + .25, np.maximum((rn - .8) * 2, neck - .95 - jv[:, 1])], .78, .2)
+        jt = [f for f in tg if all(v[a, 1] > hip - 2.2 and (v[a, 1] > hip or arm[a] < .3) for a in f[0])]; jv = puff(jt, .3, 6); a2 = smooth(ar, tg, 40); rn = np.hypot(jv[:, 0], (jv[:, 2] - zn) * .9); put('jacket', jt, jv, c['jacket'], 14, [.3 - a2, jv[:, 1] - hip + .25, np.maximum((rn - .8) * 2, neck - .95 - jv[:, 1])], .78, .2)
         # placket, buttons, welt pocket and handkerchief, laid on the front of the jacket
         T = np.array([(f[0], f[j], f[j+1]) for f, _, _ in jt for j in range(1, len(f) - 1)]); jn = normals(jv, T); fr = np.unique(T); fr = fr[(jn[fr, 2] > .2) & (ar[fr] < .3)]
         def on(x, y): d2 = (jv[fr, 0] - x) ** 2 + (jv[fr, 1] - y) ** 2; i = np.argsort(d2)[:6]; q = 1 / (d2[i] + 1e-3); q /= q.sum(); n = (jn[fr[i]] * q[:, None]).sum(0); return np.array([x, y, (jv[fr[i], 2] * q).sum()]), n / np.linalg.norm(n), (W_[fr[i]] * q[:, None]).sum(0)
@@ -319,6 +319,10 @@ P = dict(
    wear=[EY, LA, BR(3), H0('short04', rgb=(70, 52, 38)), C('male_elegantsuit01', suit=(24, 25, 30), tie=(46, 52, 78)), C('shoes03')]),
  agent2=dict(sex='male', age={'young': .6, 'old': .4}, eth={'african': .8, 'caucasian': .2}, muscle='maxmuscle', height=.25, skin=sk('male', 'middleage', .9), face={'head/head-oval': .4},
    wear=[EY, LA, BR(8), H0('short04', rgb=(28, 24, 22)), C('male_elegantsuit01', suit=(30, 34, 44), tie=(120, 24, 30)), C('shoes03')]),
+ spg1=dict(sex='male', age={'young': .8, 'old': .2}, eth=ind, muscle='maxmuscle', height=.3, skin=sk('male', 'young', .34), face={'head/head-square': .5, 'chin/chin-width-incr': .4},
+   wear=[EY, LA, BR(7), H0('short04', rgb=(24, 21, 20)), H0('Moustache', rgb=(24, 21, 20)), C('male_elegantsuit01', suit=(24, 25, 30), tie=(34, 42, 74)), C('shoes03')]),
+ spg2=dict(sex='male', age={'young': .6, 'old': .4}, eth=ind, muscle='maxmuscle', height=.22, skin=sk('male', 'middleage', .48), face={'head/head-oval': .5, 'nose/nose-hump-incr': .4},
+   wear=[EY, LA, BR(3), H0('short04', rgb=(34, 29, 26)), C('male_elegantsuit01', suit=(30, 34, 44), tie=(112, 24, 30)), C('shoes03')]),
  marksman=dict(sex='male', age={'young': 1}, eth={'caucasian': .8, 'asian': .2}, muscle='maxmuscle', height=.15, skin=sk('male', 'young', .12), vest=(34, 36, 38), face={'chin/chin-width-incr': .4},
    wear=[EY, LA, BR(1), H0('short04', rgb=(60, 44, 32)), C('male_casualsuit01', rgb=(58, 62, 52)), C('shoes03')]),
  cop=dict(sex='male', age={'young': .6, 'old': .4}, eth={'caucasian': 1}, height=.1, skin=sk('male', 'middleage', .05), vest=(20, 22, 30),
