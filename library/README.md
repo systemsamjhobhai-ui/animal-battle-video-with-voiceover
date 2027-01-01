@@ -41,3 +41,13 @@ Scenes: `earth`, `saturn`, `sun`, `galaxy`, `nebula`, `planets`. `label.mjs` add
 ## Earth stops spinning (storyboard)
 
 Shots in `src/stop.js`: `?s=stop&n=hook|body|chaos|tsunami`. The Earth shots are `space.mjs spin|ruined`. `tools/storyboard.mjs` adds the spin arrow and builds the sheet. Output is in `renders/earth-stop/`.
+
+## Film: Earth achanak ruk gayi (37 s, 23 shots)
+
+Shots are in `src/film.js`, acting in `src/act.js`, cut times in `tools/cut.mjs`, caption times in `tools/captions.py`.
+
+    node library/tools/film.mjs /tmp/f 900 1600 --workers 3      # all frames, resumes if stopped; --only a,b and --probe n for checks
+    python3 library/tools/captions.py cap.ass cap.srt
+    ffmpeg -framerate 30 -i /tmp/f/%04d.jpg -i library/assets/earth-stop-voice.mp3 -vf "scale=1080:1920:flags=lanczos,ass=cap.ass" -t 37 out.mp4
+
+Captions use the Anton font as a TTF (convert `assets/anton.woff2`, pass it with `fontsdir`). Finished files are in `renders/earth-stop/film/`; the caption-free MP4 is not committed because of its size.
