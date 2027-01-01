@@ -51,3 +51,8 @@ Shots are in `src/film.js`, acting in `src/act.js`, cut times in `tools/cut.mjs`
     ffmpeg -framerate 30 -i /tmp/f/%04d.jpg -i library/assets/earth-stop-voice.mp3 -vf "scale=1080:1920:flags=lanczos,ass=cap.ass" -t 37 out.mp4
 
 Captions use the Anton font as a TTF (convert `assets/anton.woff2`, pass it with `fontsdir`). Finished files are in `renders/earth-stop/film/`; the caption-free MP4 is not committed because of its size.
+
+### Effects
+
+`src/fx.js` holds the visual effects (smoke and fire, blasts, sparks, glass, dust ring, rain, lightning, lens pass); the `FX` table in `src/film.js` layers them on each shot, and `SUB` sets how many sub-frames are averaged for motion blur.
+`tools/sfx.py voice.mp3 mix.wav sfx.wav` synthesises the sound effects and mixes them under the voice. Event times are written by hand from `tools/cut.mjs`, so change both together.

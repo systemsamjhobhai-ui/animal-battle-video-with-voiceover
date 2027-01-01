@@ -46,4 +46,7 @@ export function dress(p, sw = 1) {
   else p.idle(sw);
   return p;
 }
-window.ready = S[scn]().then(s => { window.stage = s; window.frame = t => { s.update?.(t); s.render(); return s.r.domElement.toDataURL('image/jpeg', .94); }; }).catch(e => { window.err = e.stack || String(e); });
+window.ready = S[scn]().then(s => { window.stage = s; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+  window.frame = t => { const n = s.sub || 1; if (n < 2) { s.update?.(t); s.render(); return s.r.domElement.toDataURL('image/jpeg', .94); }
+    const A = new Float32Array(W * H * 4); for (let i = 0; i < n; i++) { s.update(Math.max(0, t + (i / n - .5 + .5 / n) * .55 / 30)); s.render(); g.drawImage(s.r.domElement, 0, 0); const d = g.getImageData(0, 0, W, H).data; for (let k = 0; k < d.length; k++) A[k] += d[k] * d[k]; } // average in near-linear light
+    const o = g.createImageData(W, H); for (let k = 0; k < A.length; k++) o.data[k] = Math.sqrt(A[k] / n); g.putImageData(o, 0, 0); return c.toDataURL('image/jpeg', .94); }; }).catch(e => { window.err = e.stack || String(e); });
