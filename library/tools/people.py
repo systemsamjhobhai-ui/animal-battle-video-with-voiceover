@@ -160,6 +160,16 @@ def build(name, c):
         if 'rgb' in it and im: 
             A = im.convert('RGBA').split()[3]; im = recolor(im, it['rgb'], it.get('amt', 1)); 
             if al: im = im.convert('RGBA'); im.putalpha(A.resize(im.size))
+        if 'suit' in it and im:  # dye the dark cloth only, then repaint the tie (red) or open the collar
+            from PIL import ImageDraw
+            q = np.asarray(im.convert('RGB'), float); g_ = q.mean(-1, keepdims=True); dk = np.clip((90 - g_) / 40, 0, 1); q = q * (1 - dk) + (g_ / 44 * np.array(it['suit'])) * dk
+            k = im.size[0] / 512; pl = [(150 + x / 8, y / 8) for x, y in ((366, 372), (440, 326), (486, 360), (494, 430), (404, 612), (318, 722), (272, 752), (304, 560), (346, 480))]
+            mk = Image.new('L', im.size); ImageDraw.Draw(mk).polygon([(x * k, y * k) for x, y in pl], fill=255); mk = np.asarray(mk.filter(ImageFilter.GaussianBlur(.5 * k)), float)[..., None] / 255
+            q = q * (1 - mk) + np.array(it['tie']) * mk
+            if 'open' in it:
+                mk = Image.new('L', im.size); ImageDraw.Draw(mk).polygon([((150 + x / 8) * k, y / 8 * k) for x, y in ((356, 384), (440, 312), (492, 356), (488, 404), (412, 548), (398, 548))], fill=255); mk = np.asarray(mk.filter(ImageFilter.GaussianBlur(.5 * k)), float)[..., None] / 255
+                q = q * (1 - mk) + np.array(it['open']) * mk
+            mk = mk * 0; im = Image.fromarray(np.clip(q * (1 - mk) + np.array(it['tie']) * mk, 0, 255).astype('uint8'))
         if 'tint' in it: col = tuple(it['tint']) + (1,)
         if im and max(im.size) > 1024: im = im.resize([int(s * 1024 / max(im.size)) for s in im.size], Image.LANCZOS)
         nr = Image.open(td + m['mapNormal']) if 'mapNormal' in m and os.path.exists(td + m['mapNormal']) else None
@@ -222,6 +232,10 @@ P = dict(
    wear=[EY, LA, BR(7), H0('short02', rgb=(150, 148, 145)), H0('Moustache'), C('glasses'), C('male_casualsuit03', rgb=(92, 128, 160), amt=.6), C('shoes04')]),
  fisherman=dict(sex='male', age={'old': .5, 'young': .5}, eth={'caucasian': .25, 'african': .4, 'asian': .35}, weight='minweight', skin=sk('male', 'old', .6),
    wear=[EY, LA, BR(1), H0('short04'), H0('Full_beard'), C('Fishing_Hat_01'), C('male_casualsuit06', rgb=(168, 150, 120), amt=.35), C('shoes02')]),
+ president=dict(sex='male', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', height=.24, skin=sk('male', 'old', .0), face={'head/head-square': .35, 'head/head-fat-incr': .1, 'chin/chin-width-incr': .35, 'neck/neck-double-incr': .6, 'chin/chin-prominent-decr': .2, 'mouth/mouth-scale-horiz-decr': .35, 'mouth/mouth-trans-forward': .35, 'mouth/mouth-angles-down': .25, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-height-decr': .3, 'nose/nose-volume-incr': .25, 'nose/nose-width3-incr': .3, 'eyebrows/eyebrows-trans-down': .5, 'forehead/forehead-scale-vert-incr': .25, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .5), ('height1-decr', .4), ('height3-decr', .5), ('bag-incr', .35), ('corner2-up', .5), ('scale-decr', .25))}, **{f'cheek/{q}-cheek-volume-incr': .2 for q in 'lr'}},
+   wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(188, 16, 24)), C('shoes03')]),
+ president_rally=dict(sex='male', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', height=.24, skin=sk('male', 'old', .0), face={'head/head-square': .35, 'head/head-fat-incr': .1, 'chin/chin-width-incr': .35, 'neck/neck-double-incr': .6, 'chin/chin-prominent-decr': .2, 'mouth/mouth-scale-horiz-decr': .35, 'mouth/mouth-trans-forward': .35, 'mouth/mouth-angles-down': .25, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-height-decr': .3, 'nose/nose-volume-incr': .25, 'nose/nose-width3-incr': .3, 'eyebrows/eyebrows-trans-down': .5, 'forehead/forehead-scale-vert-incr': .25, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .5), ('height1-decr', .4), ('height3-decr', .5), ('bag-incr', .35), ('corner2-up', .5), ('scale-decr', .25))}, **{f'cheek/{q}-cheek-volume-incr': .2 for q in 'lr'}},
+   wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(206, 207, 210), open=(168, 88, 42)), C('shoes03')]),
  woman=dict(sex='female', age={'young': 1}, eth=ind, skin=sk('female', 'young', .28), face={'mouth/mouth-angles-up': .5},
    wear=[EY, LA, BR(10), H0('long01', **blk), C('female_elegantsuit01'), C('shoes03')]),
  dadi=dict(sex='female', age={'old': 1}, eth=ind, weight='averageweight', height=-.4, skin=sk('female', 'old', .35), face={'mouth/mouth-angles-up': .5},
