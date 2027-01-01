@@ -23,7 +23,7 @@ const mix = (a, b, k) => typeof a === 'number' ? a + (b - a) * k : a.map((x, i) 
 export const lerp = (a, b, k) => Object.fromEntries(Object.keys(D).map(n => [n, mix(a[n], b[n], k)]));
 export function pose(p, q) {
   p._r ||= p.b.root.position.clone(); const k = p.height / 1.75, R = p.b.root; R.position.copy(p._r).add(V(q.x * k, 0, q.z * k)); R.position.y = p._r.y + (q.h - .925) * k; R.quaternion.copy(E(...q.r)); p.spine(...q.s); p.look(...q.l);
-  ['L', 'R'].forEach((s, i) => { const u = i ? -1 : 1, W = (a, n = k) => V(a[0] * u * n, a[1] * n, a[2] * n); const f = W(q.F[i]); f.x += (p.ankle(s).x - .11 * k * u) * .0; p.limb(`upperleg01_${s}`, `lowerleg01_${s}`, `foot_${s}`, f, W(q.K[i], 1)); p.setW(`foot_${s}`, E(q.t[i], u * .12, 0)); const sh = p.wp(`upperarm01_${s}`), h = sh.add(W(q.A[i])).lerp(W(q.A[i]), q.G[i]); p.arm(s, h, W(q.e[i], 1), W(q.f[i], 1).normalize(), W(q.m[i], 1).normalize(), q.c[i]); }); return p;
+  ['L', 'R'].forEach((s, i) => { const u = i ? -1 : 1, W = (a, n = k) => V(a[0] * u * n, a[1] * n, a[2] * n); const f = W(q.F[i]); f.x += (p.ankle(s).x - .11 * k * u) * .0; p.limb(`upperleg01_${s}`, `lowerleg01_${s}`, `foot_${s}`, f, W(q.K[i], 1)); p.setW(`foot_${s}`, E(q.t[i], u * .12, 0)); p.rot(`clavicle_${s}`, 0, 0, u * .32 * (1 - q.G[i]) * ss(q.A[i][1], -.1, .3)); const sh = p.wp(`upperarm01_${s}`), h = sh.add(W(q.A[i])).lerp(W(q.A[i]), q.G[i]); p.arm(s, h, W(q.e[i], 1), W(q.f[i], 1).normalize(), W(q.m[i], 1).normalize(), q.c[i]); }); return p;
 }
 const back = [.13, .09, -.42]; // ankle when the knee is on the ground under the hip
 export const P = {
@@ -32,7 +32,7 @@ export const P = {
   scream: mk({ h: .9, s: [.1, 0, 0], l: [-.22, 0, 0], A: [-.045, .2, .12], e: [1, -.5, -.1], f: [-.25, 1, -.15], m: [-1, 0, -.35], c: .2, F: [[.14, .08, .06], [.14, .08, -.08]] }),
   ears: mk({ h: .82, r: [.2, 0, 0], s: [.35, 0, 0], l: [.1, 0, 0], A: [-.055, .12, .1], e: [1, -.1, .5], f: [-.35, 1, -.35], m: [-1, -.1, -.1], c: .22, F: [[.16, .08, .1], [.16, .08, -.1]], K: [.3, 0, 1] }),
   point: mk({ h: .9, r: [0, .25, 0], s: [-.05, .3, 0], l: [-.35, .35, 0], A: [[.38, .3, .2], [.16, .08, .24]], e: [[1, -.6, -.4], [.6, -1, 0]], f: [[.75, .6, .3], [-.5, .9, .1]], m: [[0, -1, .3], [-.6, 0, 1]], c: [.1, .3], F: [[.16, .08, .12], [.18, .08, -.12]] }),
-  kneel: mk({ h: .49, z: -.02, r: [-.08, 0, 0], s: [-.1, 0, 0], l: [-.5, 0, 0], A: [-.03, .24, .07], e: [1, .05, .25], f: [-.5, 1, -.3], m: [-1, -.2, -.2], c: .35, F: back, t: 1.45 }),
+  kneel: mk({ h: .49, z: -.02, r: [-.08, 0, 0], s: [-.1, 0, 0], l: [-.5, 0, 0], A: [-.02, .17, -.02], e: [1, .05, .1], f: [-.5, 1, -.3], m: [-1, -.2, -.2], c: .35, F: back, t: 1.45 }),
   plead: mk({ h: .4, z: -.14, r: [.1, 0, 0], s: [.05, 0, 0], l: [-.55, 0, 0], A: [-.145, .0, .36], e: [.7, -1, 0], f: [0, 1, .28], m: [-1, 0, 0], c: .04, F: back, t: 1.5 }),
   cower: mk({ h: .36, z: -.2, r: [.95, 0, 0], s: [.75, 0, 0], l: [.5, 0, 0], A: [-.08, .16, .16], e: [1, -.2, .5], f: [-.5, .5, -.7], m: [-.2, -1, -.4], c: .25, F: [.13, .09, -.4], t: 1.5 }),
   reach: mk({ h: .84, r: [.35, 0, 0], s: [.3, 0, 0], l: [-.25, 0, 0], A: [[.02, -.28, .42], [.16, -.3, .1]], e: [[.4, -1, 0], [1, 0, -1]], f: [[0, -.4, 1], [0, -.3, 1]], m: [[-.5, .8, .2], [-1, 0, 0]], c: [.15, .5], F: [[.14, .08, .3], [.16, .1, -.34]], t: [0, .45] }),

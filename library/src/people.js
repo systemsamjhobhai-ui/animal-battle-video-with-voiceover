@@ -10,7 +10,7 @@ export class Person {
     g.scene.updateMatrixWorld(true);
     g.scene.traverse(o => {
       if (o.isBone) { this.b[o.name] = o; this.rest[o.name] = o.getWorldPosition(V()); }
-      if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const m = o.material; if (m.map) m.map.anisotropy = 8; if (m.name.startsWith('hair')) { m.alphaTest = .25; m.alphaToCoverage = true; m.side = THREE.DoubleSide; } if (/^eye(br|la)/.test(m.name)) { m.transparent = true; m.alphaTest = .02; m.depthWrite = false; } if (m.name.startsWith('eyes:')) { m.envMapIntensity = 1.6; } if (m.name.startsWith('eyel') || m.name.startsWith('eyeb')) o.castShadow = false; }
+      if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const m = o.material; if (m.map) m.map.anisotropy = 8; if (m.name.startsWith('hair')) { m.alphaTest = .25; m.alphaToCoverage = true; m.side = THREE.DoubleSide; } if (/^eye(br|la)/.test(m.name)) { m.transparent = true; m.alphaTest = .02; m.depthWrite = false; } if (m.name === 'skin') { const H = g.scene.getObjectByName('root').userData.head[0][1] - .13; m.customProgramCacheKey = () => 'skin' + H.toFixed(5); m.onBeforeCompile = h => { h.vertexShader = h.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\nif (position.y < ${H.toFixed(5)}) { vec4 bk = projectionMatrix * (mvPosition + vec4(0., 0., -.03, 0.)); gl_Position.z = bk.z / bk.w * gl_Position.w; }`); }; } /* skin sits 3 cm deeper than it is, so it never pokes through cloth */ if (m.name.startsWith('eyes:')) { m.envMapIntensity = 1.6; } if (m.name.startsWith('eyel') || m.name.startsWith('eyeb')) o.castShadow = false; }
     });
     const u = this.b.root.userData; this.height = u.height; this.head = u.head.map(a => V(...a));
   }
