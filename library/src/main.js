@@ -32,6 +32,7 @@ const S = {
     rows.forEach((r, i) => r.forEach((n, j) => { const o = more[n](); o.position.set(((j + .5) / r.length - .5) * ws[i], 0, zs[i]); o.rotation.y = n === 'bicycle' ? 1.25 : .3 - j * .15; s.scene.add(o); }));
     s.cam.fov = 28; s.cam.updateProjectionMatrix(); s.cam.position.set(0, 3.3, 9.3); s.cam.lookAt(0, .88, -.4); return s; },
   async rally() { return (await import('./rallyfilm.js')).shot(q.get('n'), { W, H }); },
+  async convoy() { return (await import('./convoy.js')).shots[q.get('n')]({ W, H }); },
   async film() { return (await import('./film.js')).shot(q.get('n'), { W, H }); },
   async arch() { const { City, ORDER } = await import('./arch.js'), { upgrade } = await import('./hd.js'), { DAY } = await import('./stop.js'), one = q.get('n'), s = createStage({ w: W, h: H, golden: false, colors: DAY, sun: [.5, .62, .72], fog: .0015, fogH: 30, shadow: one ? 26 : 62, bloom: .18, envI: 1.3, sunI: 5 }), g = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), mat('#8b877e', { kind: 'plaster', rough: .95, dirt: .3, rep: 90 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.scene.add(g);
     const C = new City(), dim = { heritage: [5, 6, 4], flats: [5, 8, 4], brick: [5, 7, 4], tower: [4, 15, 5], deco: [5, 12, 5], modern: [5, 8, 4] }; (one ? [one] : ORDER).forEach((n, i, a) => C.add(n, ...dim[n], { pos: [(i - (a.length - 1) / 2) * 19, 0, 0], seed: +(q.get('seed') || 2) + i })); s.scene.add(C.build()); const pre = upgrade(s, { lit: .25 }), r = s.render; s.render = () => { pre(); r.call(s); };

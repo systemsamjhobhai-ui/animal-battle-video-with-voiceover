@@ -154,6 +154,7 @@ def build(name, c):
         dv = d['metadata'].get('deleteVerts') or []
         if len(dv) and not it.get('keep'): hide |= np.resize(np.array(dv, bool), len(v)) if len(dv) == len(v) else np.pad(np.array(dv, bool), (0, max(0, len(v) - len(dv))))[:len(v)]
         worn.append((it, kind, n, d, p))
+    if c.get('kurta'): hide |= np.array([sum(w for j, w in zip(HS[0][i], HS[1][i]) if re.match(r'(upperarm|lowerarm0[12]|spine|clavicle|shoulder|breast|pelvis|upperleg|lowerleg|root)', BONES[j])) > .8 and v[i, 1] < v[JP['neck01____head'], 1].mean() - .1 for i in range(len(v))])
     bf = [f for f in HF if f[2] == 0 and not all(hide[a] for a in f[0])]
     used = [BI[x] for x in BI]
     floor = min([p[:, 1].min() for _, kd, n, _, p in worn if 'hoe' in n or 'oots' in n] + [v[[a for f in bf for a in f[0]], 1].min()])
@@ -168,6 +169,7 @@ def build(name, c):
         if 'rgb' in it and im: 
             A = im.convert('RGBA').split()[3]; im = recolor(im, it['rgb'], it.get('amt', 1)); 
             if al: im = im.convert('RGBA'); im.putalpha(A.resize(im.size))
+        if 'flat' in it: A = im.convert('RGBA').split()[3]; im = Image.new('RGBA', im.size, it['flat'] + (255,)); im.putalpha(A); al = True
         if 'tee' in it and im: im = plain(im, it['id'].split('/')[-1], *it['tee'])
         if 'suit' in it and im:  # dye the dark cloth only, then repaint the tie (red) or open the collar
             from PIL import ImageDraw
@@ -183,6 +185,78 @@ def build(name, c):
         if im and max(im.size) > 1024: im = im.resize([int(s * 1024 / max(im.size)) for s in im.size], Image.LANCZOS)
         nr = Image.open(td + m['mapNormal']) if 'mapNormal' in m and os.path.exists(td + m['mapNormal']) else None
         g.add(n, mesh(p, faces(d), d['uvs'][0], skin_of(d)), g.mat(kind + ':' + n, im, col, {'eyes': .12, 'hair': .5}.get(kind, it.get('rough', .85)), nr, al))
+    if c.get('kurta'):
+        # kurta (sleeves, body, knee-length skirt), churidar and sleeveless bandhgala jacket, all cut from the helper suit
+        mid = lambda *n: {i for i, m in enumerate(H['materials']) if m['DbgName'] in n}; ti, sk_ = mid('helper-tights'), mid('helper-skirt')
+        J = lambda n: v[JP[n + '____head'], :].mean(0); hip, knee, neck = J('upperleg01.L')[1], J('lowerleg01.L')[1], J('neck01')[1]; wr = abs(J('wrist.L')[0]); sh = abs(J('upperarm01.L')[0])
+        arm = np.array([sum(w for j, w in zip(HS[0][i], HS[1][i]) if re.match(r'(upperarm|lowerarm|wrist|finger|metacarpal)', BONES[j])) for i in range(len(v))])
+        tg = [f for f in HF if f[2] in ti]; sg = [f for f in HF if f[2] in sk_]
+        def puff(fl, off, it):
+            T = np.array([(f[0], f[j], f[j+1]) for f, _, _ in fl for j in range(1, len(f) - 1)]); vv = v.copy(); q = np.zeros(len(vv), bool); q[T.ravel()] = True
+            for _ in range(it):
+                a_ = np.zeros_like(vv); n_ = np.zeros(len(vv))
+                for a, b in ((0, 1), (1, 2), (2, 0)): np.add.at(a_, T[:, a], vv[T[:, b]]); np.add.at(a_, T[:, b], vv[T[:, a]]); np.add.at(n_, T[:, a], 1); np.add.at(n_, T[:, b], 1)
+                vv[q] = vv[q] * .5 + a_[q] / n_[q, None] * .5
+            return vv + normals(vv, T) * off
+        def weave(rgb, seed):
+            n = 1024; r = np.random.default_rng(seed); f = (noise(n, 24, seed) - .5) * .03 + (noise(n, 90, seed + 1) - .5) * .04 + (r.random((n, n)) - .5) * .06; return Image.fromarray(np.clip(np.array(rgb) * (1 + f[..., None]), 0, 255).astype('uint8'))
+        W_ = np.zeros((len(v), len(BONES))); [np.add.at(W_, (np.arange(len(v)), HS[0][:, k]), HS[1][:, k]) for k in range(4)]
+        def tri(nm, P, N, w, I, rgb, seed, rough):
+            j = np.argsort(-w, 1)[:, :4]; q = np.take_along_axis(w, j, 1); q /= q.sum(1, keepdims=True)
+            g.add(nm, dict(p=P, n=N, uv=np.stack([P[:, 0] * .22 + P[:, 2] * .22, P[:, 1] * .22], 1), j=j, w=q, i=I), g.mat(nm, weave(rgb, seed), rough=rough))
+        def put(nm, fl, vv, rgb, seed, cuts, rough=.9, hem=.07):
+            """keep the part of the cloth where every field is positive, cut exactly along the line, with a folded edge"""
+            T = np.array([(f[0], f[j], f[j+1]) for f, _, _ in fl for j in range(1, len(f) - 1)]); N = normals(vv, T); P, Q, w = list(vv), list(N), list(W_); F = [list(x) for x in cuts]; T = [tuple(t) for t in T]; rim = []
+            for k in range(len(F)):
+                out, mp, cutv = [], {}, set()
+                def mid_(a, b):
+                    key = (min(a, b), max(a, b))
+                    if key not in mp:
+                        t = F[k][a] / (F[k][a] - F[k][b]); mp[key] = len(P); P.append(P[a] * (1 - t) + P[b] * t); Q.append(Q[a] * (1 - t) + Q[b] * t); w.append(w[a] * (1 - t) + w[b] * t)
+                        for h in F: h.append(h[a] * (1 - t) + h[b] * t)
+                    return mp[key]
+                for t in T:
+                    poly = []; ed = []
+                    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                        if F[k][a] > 0: poly.append(a)
+                        if (F[k][a] > 0) != (F[k][b] > 0): m_ = mid_(a, b); poly.append(m_); ed.append((m_, F[k][a] > 0))
+                    for i in range(1, len(poly) - 1): out.append((poly[0], poly[i], poly[i+1]))
+                    if len(ed) == 2: rim.append((ed[0][0], ed[1][0]) if ed[0][1] else (ed[1][0], ed[0][0]))
+                T = out
+            n0 = len(P); mp = {}
+            for a, b in rim:  # turn the hem inward so the cloth has thickness
+                for x in (a, b):
+                    if x not in mp: mp[x] = len(P); P.append(P[x] - Q[x] * hem); Q.append(Q[x]); w.append(w[x])
+                T += [(a, b, mp[b]), (a, mp[b], mp[a])]
+            used_ = sorted({i for t in T for i in t}); ix = {i: k for k, i in enumerate(used_)}; A = lambda L: np.array([L[i] for i in used_]); n = A(Q); tri(nm, A(P), n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), A(w), np.array([[ix[i] for i in t] for t in T]), rgb, seed, rough)
+        def smooth(f, fl, it=8):
+            E_ = np.array([(a, b) for q, _, _ in fl for a, b in zip(q, q[1:] + q[:1])]); f = f.astype(float).copy()
+            for _ in range(it): s_ = np.zeros(len(f)); n_ = np.zeros(len(f)); np.add.at(s_, E_[:, 0], f[E_[:, 1]]); np.add.at(s_, E_[:, 1], f[E_[:, 0]]); np.add.at(n_, E_[:, 0], 1); np.add.at(n_, E_[:, 1], 1); k_ = n_ > 0; f[k_] = f[k_] * .5 + .5 * s_[k_] / n_[k_]
+            return f
+        X = np.abs(v); wl, el = J('wrist.L'), J('lowerarm01.L'); d_ = (wl - el) / np.linalg.norm(wl - el); al = (np.c_[X[:, 0], v[:, 1:]] - wl) @ d_; ar = smooth(arm, tg, 10); one = np.ones(len(v))
+        legs = [f for f in tg if all(arm[a] < .3 and v[a, 1] < hip + .6 for a in f[0])]; body_ = [f for f in tg if all(v[a, 1] > hip - 1.2 for a in f[0])]; zn = J('neck01')[2]
+        kv = puff(sg, .1, 2); put('kurta_low', sg, kv, c['kurta'], 11, [kv[:, 1] - knee + .35]); put('churidar', legs, puff(legs, .06, 1), c['kurta'], 13, [v[:, 1] - J('foot.L')[1] - .15])
+        put('kurta_top', body_, puff(body_, .16, 3), c['kurta'], 12, [np.where(arm > .3, -.12 - al, 1), v[:, 1] - hip + .3])
+        jt = [f for f in tg if all(v[a, 1] > hip - 2.2 and (v[a, 1] > hip or arm[a] < .3) for a in f[0])]; jv = puff(jt, .3, 6); a2 = smooth(ar, tg, 14); rn = np.hypot(jv[:, 0], (jv[:, 2] - zn) * .9); put('jacket', jt, jv, c['jacket'], 14, [.3 - a2, jv[:, 1] - hip + .25, np.maximum((rn - .8) * 2, neck - .95 - jv[:, 1])], .78, .2)
+        # placket, buttons, welt pocket and handkerchief, laid on the front of the jacket
+        T = np.array([(f[0], f[j], f[j+1]) for f, _, _ in jt for j in range(1, len(f) - 1)]); jn = normals(jv, T); fr = np.unique(T); fr = fr[(jn[fr, 2] > .2) & (ar[fr] < .3)]
+        def on(x, y): d2 = (jv[fr, 0] - x) ** 2 + (jv[fr, 1] - y) ** 2; i = np.argsort(d2)[:6]; q = 1 / (d2[i] + 1e-3); q /= q.sum(); n = (jn[fr[i]] * q[:, None]).sum(0); return np.array([x, y, (jv[fr[i], 2] * q).sum()]), n / np.linalg.norm(n), (W_[fr[i]] * q[:, None]).sum(0)
+        def strip(nm, pts, half, th, rgb):  # a ribbon through pts, half = half width vector
+            P, Q, w, I = [], [], [], []
+            for x, y in pts:
+                for sx, lift in ((-1, 0), (-.8, 1), (.8, 1), (1, 0)): a_, n_, w_ = on(x + half[0] * sx, y + half[1] * sx); P.append(a_ + n_ * (th * lift + .012)); Q.append(n_); w.append(w_)
+            for i in range(len(pts) - 1):
+                for k in range(3): a_ = i * 4 + k; I += [(a_, a_ + 1, a_ + 5), (a_, a_ + 5, a_ + 4)] if half[0] else [(a_, a_ + 5, a_ + 1), (a_, a_ + 4, a_ + 5)]
+            tri(nm, np.array(P), np.array(Q), np.array(w), np.array(I), rgb, 15, .8)
+        y1, y0 = neck - 1.1, hip - .22; dark = tuple(.72 * k_ for k_ in c['jacket']); strip('placket', [(0, y) for y in np.linspace(y0, y1, 26)], (.13, 0), .03, c['jacket']); strip('seam', [(.15, y) for y in np.linspace(y0, y1, 26)], (.012, 0), .03, dark)
+        P, Q, w, I = [], [], [], []; sp = [(np.sin(a) * np.cos(b_), np.sin(a) * np.sin(b_), np.cos(a)) for a in np.linspace(0, np.pi / 2, 5) for b_ in np.linspace(0, 2 * np.pi, 13)]
+        for y in np.linspace(y1 - .15, y0 + .5, 6):
+            a_, n_, w_ = on(0, y); k0 = len(P)
+            for q in sp: P.append(a_ + np.array([q[0] * .075, q[1] * .075, .035 + q[2] * .035])); Q.append(np.array(q)); w.append(w_)
+            for i in range(4):
+                for k in range(12): e_ = k0 + i * 13 + k; I += [(e_, e_ + 13, e_ + 1), (e_ + 1, e_ + 13, e_ + 14)]
+        tri('buttons', np.array(P), np.array(Q), np.array(w), np.array(I), (70, 44, 24), 16, .35)
+        py = neck - 2.55; strip('hanky', [(x, py + .17 + .1 * np.sin((x - .55) * 9)) for x in np.linspace(.6, .98, 9)], (0, .13), .02, (238, 236, 230)); strip('pocket', [(x, py + (x - .5) * .12) for x in np.linspace(.5, 1.1, 9)], (0, .075), .05, tuple(.9 * k_ for k_ in c['jacket']))
     if c.get('vest'):
         # armour carrier: torso faces of the helper suit, pushed outward and given a fabric material
         ti = {BI[x] for x in ('spine01', 'spine02', 'spine03', 'spine04', 'breast.L', 'breast.R', 'clavicle.L', 'clavicle.R', 'shoulder01.L', 'shoulder01.R')}
@@ -265,6 +339,8 @@ P = dict(
    wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(188, 16, 24)), C('shoes03')]),
  president_rally=dict(sex='male', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', height=.24, skin=sk('male', 'old', .0), face={'head/head-square': .35, 'head/head-fat-incr': .1, 'chin/chin-width-incr': .35, 'neck/neck-double-incr': .6, 'chin/chin-prominent-decr': .2, 'mouth/mouth-scale-horiz-decr': .35, 'mouth/mouth-trans-forward': .35, 'mouth/mouth-angles-down': .25, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-height-decr': .3, 'nose/nose-volume-incr': .25, 'nose/nose-width3-incr': .3, 'eyebrows/eyebrows-trans-down': .5, 'forehead/forehead-scale-vert-incr': .25, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .5), ('height1-decr', .4), ('height3-decr', .5), ('bag-incr', .35), ('corner2-up', .5), ('scale-decr', .25))}, **{f'cheek/{q}-cheek-volume-incr': .2 for q in 'lr'}},
    wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(206, 207, 210), open=(204, 205, 208)), C('shoes03')]),
+ pm=dict(sex='male', age={'old': .75, 'young': .25}, eth={'caucasian': .6, 'asian': .2, 'african': .2}, weight='averageweight', muscle='averagemuscle', height=.0, kurta=(236, 232, 222), jacket=(200, 128, 62), skin=sk('male', 'old', .14), face={'mouth/mouth-angles-up': .8, 'head/head-square': .2, 'head/head-fat-incr': .55, 'neck/neck-double-incr': .35, 'nose/nose-volume-incr': .3, 'nose/nose-width3-incr': .35, 'forehead/forehead-scale-vert-incr': .15, 'chin/chin-height-decr': .2, 'mouth/mouth-scale-horiz-decr': .1, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .3), ('bag-incr', .45))}, **{f'cheek/{q}-cheek-volume-incr': .5 for q in 'lr'}},
+   wear=[EY, LA, dict(id='eyebrows/eyebrow012', flat=(178, 174, 168)), H0('short04', rgb=(232, 231, 228)), H0('Full_beard', rgb=(238, 237, 234)), H0('Moustache', rgb=(232, 231, 228)), C('shoes03')]),
  woman=dict(sex='female', age={'young': 1}, eth=ind, skin=sk('female', 'young', .28), face={'mouth/mouth-angles-up': .5},
    wear=[EY, LA, BR(10), H0('long01', **blk), C('female_elegantsuit01'), C('shoes03')]),
  dadi=dict(sex='female', age={'old': 1}, eth=ind, weight='averageweight', height=-.4, skin=sk('female', 'old', .35), face={'mouth/mouth-angles-up': .5},
