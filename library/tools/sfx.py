@@ -76,6 +76,8 @@ put(howl(2.0, 300) * env(2.0, .2, .5), 23.0, .9); [put(thunder(1.6), 23 + q, .55
 put(water(2.1) * env(2.1, .5, .1) * .5, 24.9, .55, 0, .017); put(riser(1.9, 38, 74), 25.0, .7)
 put(water(6.1) * env(6.1, .25, .25) * (.75 + .25 * T(6.1) / 6.1), 26.9, 1.0, 0, .019); put(noise(6.1, 45, 140) * env(6.1, .3, .3), 26.9, .5)
 put(boom(1.8, 70, 28), 26.95, .8); put(whoosh(1.2, .5, 120, 2200), 27.9, .8, .4); put(boom(1.8, 75, 28), 29.2, .85); put(whoosh(1.3, .55, 120, 2400), 30.1, .8, -.3); put(boom(2, 80, 26), 31.05, .9); [put(clank(f, .6), q, .5, p) for f, q, p in ((210, 31.5, -.5), (170, 31.9, .5), (280, 32.3, -.2))]; put(rubble(1.5, 80), 31.3, .8)
+# the block comes down: windows burst, the frame gives way, rooms hit the street
+put(shatter(1.0, 70), 31.2, .5, -.2); put(blast(1.6), 31.62, .55, -.15); put(rubble(1.5, 60), 31.7, .7); put(boom(1.6, 64, 26), 32.1, .7, .2); put(shatter(.7, 40), 32.2, .3, .4); put(rubble(1.0, 44), 32.35, .6, .1)
 # clock
 put(noise(1.5, 30, 140) * env(1.5, .02, .05), 32.97, .8); put(blast(1.3), 33.27, .4, -.5); put(blast(1.0), 33.82, .4, .5)
 for i in range(5): put(tick(i % 2 == 0), 33.05 + i * .27, 1.0); put(boom(.25, 70, 45, .1), 33.05 + i * .27, .35)
