@@ -130,6 +130,14 @@ def recolor(im, rgb, amt=1.0):
     a = np.asarray(im.convert('RGB').resize((1024, 1024)), float); L = a.mean(2, keepdims=True); g = L / max(np.median(L[L > 12]), 1)
     return Image.fromarray(np.clip(a * (1 - amt) + np.clip(.45 + .55 * g, .3, 1.45) * np.array(rgb) * amt, 0, 255).astype('uint8'))
 
+LOGO = {'male_casualsuit04': (254, 52, 320, 118, 0, 64), 'male_casualsuit06': (226, 60, 320, 106, 0, 46), 'female_casualsuit01': (362, 78, 448, 160, -88, 0), 'female_casualsuit02': (362, 78, 448, 160, -88, 0)}
+def plain(im, id, top, low):
+    """T-shirt without the print, shirt and trousers in their own colours"""
+    im = im.convert('RGB').resize((1024, 1024)); x0, y0, x1, y1, dx, dy = [2 * v for v in LOGO[id]]; im.paste(im.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy)), (x0, y0)); a = np.asarray(im, float); L = a.mean(2, keepdims=True); yy, xx = np.mgrid[0:1024, 0:1024]
+    cut = 436 if id.startswith('male') else 440; lowm = (yy > cut) & ~((xx > 770) & (yy > 560) if id.startswith('female') else (xx > 9999)); o = np.zeros_like(a)
+    for m, c in ((~lowm, top), (lowm, low)): g = L[m]; g = g / np.median(g); o[m] = np.clip(.5 + .5 * g, .3, 1.5) * np.array(c)
+    return Image.fromarray(np.clip(o, 0, 255).astype('uint8'))
+
 def skin_img(names, ws):
     o = 0
     for n, w in zip(names, ws):
@@ -160,6 +168,7 @@ def build(name, c):
         if 'rgb' in it and im: 
             A = im.convert('RGBA').split()[3]; im = recolor(im, it['rgb'], it.get('amt', 1)); 
             if al: im = im.convert('RGBA'); im.putalpha(A.resize(im.size))
+        if 'tee' in it and im: im = plain(im, it['id'].split('/')[-1], *it['tee'])
         if 'suit' in it and im:  # dye the dark cloth only, then repaint the tie (red) or open the collar
             from PIL import ImageDraw
             q = np.asarray(im.convert('RGB'), float); g_ = q.mean(-1, keepdims=True); dk = np.clip((90 - g_) / 40, 0, 1); q = q * (1 - dk) + (g_ / 44 * np.array(it['suit'])) * dk
@@ -232,10 +241,30 @@ P = dict(
    wear=[EY, LA, BR(7), H0('short02', rgb=(150, 148, 145)), H0('Moustache'), C('glasses'), C('male_casualsuit03', rgb=(92, 128, 160), amt=.6), C('shoes04')]),
  fisherman=dict(sex='male', age={'old': .5, 'young': .5}, eth={'caucasian': .25, 'african': .4, 'asian': .35}, weight='minweight', skin=sk('male', 'old', .6),
    wear=[EY, LA, BR(1), H0('short04'), H0('Full_beard'), C('Fishing_Hat_01'), C('male_casualsuit06', rgb=(168, 150, 120), amt=.35), C('shoes02')]),
+ agent=dict(sex='male', age={'young': .75, 'old': .25}, eth={'caucasian': .85, 'african': .15}, muscle='maxmuscle', height=.3, skin=sk('male', 'middleage', .08), face={'head/head-square': .5, 'chin/chin-width-incr': .4},
+   wear=[EY, LA, BR(3), H0('short04', rgb=(70, 52, 38)), C('male_elegantsuit01', suit=(24, 25, 30), tie=(46, 52, 78)), C('shoes03')]),
+ agent2=dict(sex='male', age={'young': .6, 'old': .4}, eth={'african': .8, 'caucasian': .2}, muscle='maxmuscle', height=.25, skin=sk('male', 'middleage', .9), face={'head/head-oval': .4},
+   wear=[EY, LA, BR(8), H0('short04', rgb=(28, 24, 22)), C('male_elegantsuit01', suit=(30, 34, 44), tie=(120, 24, 30)), C('shoes03')]),
+ marksman=dict(sex='male', age={'young': 1}, eth={'caucasian': .8, 'asian': .2}, muscle='maxmuscle', height=.15, skin=sk('male', 'young', .12), vest=(34, 36, 38), face={'chin/chin-width-incr': .4},
+   wear=[EY, LA, BR(1), H0('short04', rgb=(60, 44, 32)), C('male_casualsuit01', rgb=(58, 62, 52)), C('shoes03')]),
+ cop=dict(sex='male', age={'young': .6, 'old': .4}, eth={'caucasian': 1}, height=.1, skin=sk('male', 'middleage', .05), vest=(20, 22, 30),
+   wear=[EY, LA, BR(7), H0('short02', rgb=(84, 62, 44)), C('male_casualsuit01', rgb=(32, 40, 66)), C('shoes03')]),
+ roofboy=dict(sex='male', age={'young': .75, 'child': .25}, eth={'caucasian': 1}, weight='minweight', height=.05, skin=sk('male', 'young', .02), face={'head/head-oval': .6},
+   wear=[EY, LA, BR(3), H0('short03', rgb=(112, 84, 52)), C('male_casualsuit04', tee=((126, 130, 130), (86, 82, 70))), C('shoes06')]),
+ fan1=dict(sex='male', age={'old': .6, 'young': .4}, eth={'caucasian': 1}, weight='maxweight', skin=sk('male', 'middleage', .03), face={'head/head-round': .5},
+   wear=[EY, LA, BR(7), H0('short02', rgb=(150, 120, 84)), H0('Full_beard', rgb=(140, 104, 70)), C('male_casualsuit06', tee=((150, 24, 32), (58, 72, 100))), C('shoes02')]),
+ fan2=dict(sex='female', age={'young': .7, 'old': .3}, eth={'caucasian': 1}, skin=sk('female', 'young', .03), face={'mouth/mouth-angles-up': .3},
+   wear=[EY, LA, BR(10), H0('long01', rgb=(206, 164, 98)), C('female_casualsuit01', tee=((34, 62, 132), (66, 82, 112))), C('shoes05')]),
+ fan3=dict(sex='male', age={'young': 1}, eth={'caucasian': .9, 'african': .1}, skin=sk('male', 'young', .05), height=.1,
+   wear=[EY, LA, BR(1), H0('short01', rgb=(92, 64, 40)), C('male_casualsuit04', tee=((214, 212, 204), (52, 64, 92))), C('shoes06')]),
+ fan4=dict(sex='female', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', skin=sk('female', 'old', .02),
+   wear=[EY, LA, BR(10), H0('bob01', rgb=(196, 176, 150)), C('female_casualsuit02', tee=((178, 40, 50), (70, 86, 118))), C('shoes05')]),
+ fireman=dict(sex='male', age={'old': .5, 'young': .5}, eth={'caucasian': 1}, skin=sk('male', 'middleage', .03),
+   wear=[EY, LA, BR(7), H0('short04', rgb=(120, 104, 88)), C('male_worksuit01', tint=(1, .8, .5)), C('shoes01')]),
  president=dict(sex='male', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', height=.24, skin=sk('male', 'old', .0), face={'head/head-square': .35, 'head/head-fat-incr': .1, 'chin/chin-width-incr': .35, 'neck/neck-double-incr': .6, 'chin/chin-prominent-decr': .2, 'mouth/mouth-scale-horiz-decr': .35, 'mouth/mouth-trans-forward': .35, 'mouth/mouth-angles-down': .25, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-height-decr': .3, 'nose/nose-volume-incr': .25, 'nose/nose-width3-incr': .3, 'eyebrows/eyebrows-trans-down': .5, 'forehead/forehead-scale-vert-incr': .25, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .5), ('height1-decr', .4), ('height3-decr', .5), ('bag-incr', .35), ('corner2-up', .5), ('scale-decr', .25))}, **{f'cheek/{q}-cheek-volume-incr': .2 for q in 'lr'}},
    wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(188, 16, 24)), C('shoes03')]),
  president_rally=dict(sex='male', age={'old': .8, 'young': .2}, eth={'caucasian': 1}, weight='maxweight', height=.24, skin=sk('male', 'old', .0), face={'head/head-square': .35, 'head/head-fat-incr': .1, 'chin/chin-width-incr': .35, 'neck/neck-double-incr': .6, 'chin/chin-prominent-decr': .2, 'mouth/mouth-scale-horiz-decr': .35, 'mouth/mouth-trans-forward': .35, 'mouth/mouth-angles-down': .25, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-height-decr': .3, 'nose/nose-volume-incr': .25, 'nose/nose-width3-incr': .3, 'eyebrows/eyebrows-trans-down': .5, 'forehead/forehead-scale-vert-incr': .25, **{f'eyes/{q}-eye-{n}': w for q in 'lr' for n, w in (('height2-decr', .5), ('height1-decr', .4), ('height3-decr', .5), ('bag-incr', .35), ('corner2-up', .5), ('scale-decr', .25))}, **{f'cheek/{q}-cheek-volume-incr': .2 for q in 'lr'}},
-   wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(206, 207, 210), open=(168, 88, 42)), C('shoes03')]),
+   wear=[dict(id='eyes/HighPolyEyes', tex='blue_eye.png'), LA, dict(id='eyebrows/eyebrow007', rgb=(330, 262, 165)), H0('short04', rgb=(198, 150, 82)), C('male_elegantsuit01', suit=(20, 28, 62), tie=(206, 207, 210), open=(204, 205, 208)), C('shoes03')]),
  woman=dict(sex='female', age={'young': 1}, eth=ind, skin=sk('female', 'young', .28), face={'mouth/mouth-angles-up': .5},
    wear=[EY, LA, BR(10), H0('long01', **blk), C('female_elegantsuit01'), C('shoes03')]),
  dadi=dict(sex='female', age={'old': 1}, eth=ind, weight='averageweight', height=-.4, skin=sk('female', 'old', .35), face={'mouth/mouth-angles-up': .5},

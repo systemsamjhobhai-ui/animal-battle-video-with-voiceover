@@ -61,7 +61,7 @@ export function asphalt(m, R, wet) { patch(m, 'road', q => { q.uniforms.tR = { v
   float a=pud*clamp(fr*1.5+.2,0.,.85),s=(1.-pud)*(.1+.5*wet)*fr*(.6+.6*gr);outgoingLight=mix(outgoingLight,rs*.92,a);outgoingLight=mix(outgoingLight,rb*.9,clamp(s,0.,.7));}
   #include <opaque_fragment>`);
 }); }
-export function person(m) { const n = m.name.toLowerCase(); if (/^(hair|eye|teeth|tongue)/.test(n) || !m.map) return; const skin = /skin|body|^(male|female)/.test(n); patch(m, skin ? 'skin' : 'cloth', q => { rep(q, 'fragmentShader', '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${skin ? 'normal=bmp(normal,-vViewPosition,F2(vMapUv*420.),.0006);' : 'normal=bmp(normal,-vViewPosition,F2(vMapUv*vec2(26.,15.)+2.*F2(vMapUv*9.)),.016);'}`);
+export function person(m) { const n = m.name.toLowerCase(); if (/^(hair|eye|teeth|tongue|vest)/.test(n) || !m.map) return; const skin = /skin|body|^(male|female)/.test(n); patch(m, skin ? 'skin' : 'cloth', q => { rep(q, 'fragmentShader', '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${skin ? 'normal=bmp(normal,-vViewPosition,F2(vMapUv*420.),.0006);' : 'normal=bmp(normal,-vViewPosition,F2(vMapUv*vec2(26.,15.)+2.*F2(vMapUv*9.)),.016);'}`);
   rep(q, 'fragmentShader', '#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);${skin ? 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.34,.2)*(.07+.3*fr);roughnessFactor=min(roughnessFactor,.52);' : 'totalEmissiveRadiance+=(diffuseColor.rgb*.5+.012)*fr;roughnessFactor=max(roughnessFactor,.6);'}}`); }); }
 /** pavement tiles with a tactile strip, and chipped kerb paint */
 export function paving(m, kerb) { patch(m, 'pave' + !!kerb, q => {
