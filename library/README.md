@@ -25,3 +25,9 @@ Playwright with Chromium is needed.
 - The people are exports built by `tools/people.py` from MakeHuman data: npm `makehuman-data` 0.0.2 (body, clothes, hair, skins) and PyPI `makehuman` 1.3.2 (shape targets). The `makehuman-data` package labels its source files AGPL3. MakeHuman publishes its own terms for exported characters; read them before selling or redistributing the GLB files themselves.
 - The source data is not stored in this repository.
 - Props, materials, terrain and sea are original code. three.js is MIT.
+
+## Black hole
+
+    node library/space/blackhole.mjs /tmp/bh.jpg 1080 1920 && python3 library/space/grade.py /tmp/bh library/renders/blackhole.jpg
+
+Traces light paths around a non-rotating (Schwarzschild) black hole. Disk colours and the nebula are artistic.
