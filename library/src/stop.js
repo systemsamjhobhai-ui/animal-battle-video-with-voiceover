@@ -6,8 +6,8 @@ import { Kit, wheel, objects } from './props.js';
 import { Person } from './people.js';
 import { City, ORDER } from './arch.js';
 import { dressRoad } from './road.js';
-import { car } from './cars.js';
-export { car };
+import { car, bus, truck, police, ambulance } from './cars.js';
+export { car, bus, truck, police, ambulance };
 const V = (...a) => new THREE.Vector3(...a), R = (a, b) => a + rnd() * (b - a), O3 = new THREE.Object3D();
 export function facade(wall, kind) { // one window bay, 512 px, with matching roughness / metalness
   let q = 7 + kind * 31; const q1 = () => (q = (q * 16807) % 2147483647) / 2147483647; const mk = f => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.scale(2, 2); f(g); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; };
