@@ -400,7 +400,7 @@ P = dict(
  gaon3=dict(sex='female', age={'young': .5, 'old': .5}, eth=ind, open=1, kurta=(60, 96, 70), sari=(38, 120, 96), pallu=(44, 132, 104), sleeve=3.1, under=r'(upperarm01|spine|clavicle|shoulder|breast|pelvis|upperleg|root)', skin=sk('female', 'middleage', .45), face={'mouth/mouth-angles-up': .4},
    wear=[EY, LA, BR(10), H0('Wig_bun_blonde', rgb=(40, 34, 32))]),
  eng1=dict(sex='male', age={'young': .7, 'old': .3}, eth={'caucasian': 1}, height=.0, skin=sk('male', 'middleage', .0), face={'head/head-square': .4, 'chin/chin-width-incr': .3},
-   wear=[EY, LA, BR(7), H0('short04', rgb=(62, 44, 32)), H0('Moustache', rgb=(62, 44, 32)), C('male_worksuit01', tint=(.34, .38, .46)), C('shoes03')]),
+   wear=[EY, LA, BR(7), H0('short04', rgb=(62, 44, 32)), H0('Moustache', rgb=(62, 44, 32)), C('male_worksuit01', tint=(.17, .18, .21)), C('shoes03')]),
  eng2=dict(sex='male', age={'old': .75, 'young': .25}, eth={'caucasian': 1}, height=.0, skin=sk('male', 'old', .0), face={'head/head-square': .3},
    wear=[EY, LA, BR(7), H0('short04', rgb=(150, 146, 140)), H0('Full_beard', rgb=(156, 152, 146)), H0('Moustache', rgb=(156, 152, 146)), C('male_elegantsuit01', suit=(22, 26, 38), tie=(20, 20, 24)), C('shoes03')]),
  eng3=dict(sex='male', age={'young': .95, 'old': .05}, eth={'caucasian': 1}, height=.0, skin=sk('male', 'young', .0), face={'head/head-oval': .4},
