@@ -99,6 +99,7 @@ function ruinSt(W, H) { reseed(41); const s = createStage({ w: W, h: H, golden: 
 function lab(W, H) { const s = createStage({ w: W, h: H, golden: false, colors: { top: '#050b14', mid: '#0b1c30', hor: '#15385a', gnd: '#0e2238', sunC: '#9fc8ff' }, cloud: 0, sun: [-.5, .7, .6], fog: .0, shadow: 4, bloom: .6, envI: 1.1, sunI: 3.4 }); const r = new THREE.DirectionalLight('#7ab8ff', 3); r.position.set(4, 2, -5); s.scene.add(r); return s; }
 function holo() { const m = new THREE.MeshStandardMaterial({ color: '#0a2a44', transparent: true, depthWrite: true }); m.onBeforeCompile = o => { o.fragmentShader = o.fragmentShader.replace('#include <dithering_fragment>', 'float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),1.8);gl_FragColor=vec4(vec3(.05,.34,.75)*(.28+2.6*fr)+vec3(.0,.06,.1)*step(.5,fract(gl_FragCoord.y*.12)),.42+.5*fr);'); }; return m; }
 const SUB = { fall: 2, lookup: 2, jala: 2, street: 3, toot: 3, shock: 2 };
+export { big, KAL, pop, pulse, fxo, skyOf, exposure, holo, lab, ash, fires };
 export async function shot(n, o) {
   const s = await S[n](o); reseed(77); const q = new URLSearchParams(location.search), u = s.update; lens(s); s.sub = q.has('film') ? SUB[n] || 1 : 1;
   const pre = upgrade(s, { lit: { fallout: 0, ruin: 0, hawa: 0, badal: .1 }[n] ?? .25, wet: .05 }), r = s.render; s.render = () => { if (s.first !== false) pre(); r.call(s); };
