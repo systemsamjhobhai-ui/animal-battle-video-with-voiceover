@@ -39,6 +39,7 @@ const S = {
   async nurafilm() { return (await import('./nurafilm.js')).shot(q.get('n'), { W, H }); },
   async manjhifilm() { return (await import('./manjhifilm.js')).shot(q.get('n'), { W, H }); },
   async neerjafilm() { return (await import('./neerjafilm.js')).shot(q.get('n'), { W, H }); },
+  async kakori() { return (await import('./kakori.js')).shot(q.get('n'), { W, H }); },
   async titanicfilm() { return (await import('./titanicfilm.js')).shot(q.get('n'), { W, H }); },
   async nura() { return (await import('./nura.js')).shot(q.get('n'), { W, H }); },
   async nuke() { return (await import('./nuke.js')).shot(q.get('n'), { W, H }); },
