@@ -33,6 +33,7 @@ const S = {
     s.cam.fov = 28; s.cam.updateProjectionMatrix(); s.cam.position.set(0, 3.3, 9.3); s.cam.lookAt(0, .88, -.4); return s; },
   async spgfilm() { return (await import('./spgfilm.js')).shot(q.get('n'), { W, H }); },
   async af1film() { return (await import('./af1film.js')).shot(q.get('n'), { W, H }); },
+  async nukefilm() { return (await import('./nukefilm.js')).shot(q.get('n'), { W, H }); },
   async nuke() { return (await import('./nuke.js')).shot(q.get('n'), { W, H }); },
   async af1() { return (await import('./airforce.js')).shot(q.get('n'), { W, H }); },
   async spg() { return (await import('./spg.js')).shot(q.get('n'), { W, H }); },
