@@ -171,6 +171,8 @@ def build(name, c):
             if al: im = im.convert('RGBA'); im.putalpha(A.resize(im.size))
         if 'flat' in it: A = im.convert('RGBA').split()[3]; im = Image.new('RGBA', im.size, it['flat'] + (255,)); im.putalpha(A); al = True
         if 'tee' in it and im: im = plain(im, it['id'].split('/')[-1], *it['tee'])
+        if 'guard' in it and im:  # shirt and trousers of the same suit dyed apart: denim is the blue part
+            q = np.asarray(im.convert('RGB'), float); g_ = q.mean(-1, keepdims=True); dn = np.clip((q[..., 2:] - q[..., :1] - 6) / 14, 0, 1); dn = np.asarray(Image.fromarray((dn[..., 0] * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(4)), float)[..., None] / 255; a_, b_ = (np.array(c, float) for c in it['guard']); lo = [g_[(dn > .5)].mean() if (dn > .5).any() else 120, g_[(dn <= .5)].mean()]; print('guard', (dn > .5).mean(), lo); q = (g_ / lo[1]) ** .8 * a_ * (1 - dn) + (g_ / lo[0]) ** .7 * b_ * dn; im = Image.fromarray(np.clip(q, 0, 255).astype('uint8'))
         if 'suit' in it and im:  # dye the dark cloth only, then repaint the tie (red) or open the collar
             from PIL import ImageDraw
             q = np.asarray(im.convert('RGB'), float); g_ = q.mean(-1, keepdims=True); dk = np.clip((90 - g_) / 40, 0, 1); q = q * (1 - dk) + (g_ / 44 * np.array(it['suit'])) * dk
@@ -427,6 +429,22 @@ P = dict(
    wear=[EY, LA, BR(10), H0('long01', rgb=(150, 96, 50)), C('shoes03')]),
  kid2=dict(sex='male', age={'child': 1}, eth={'caucasian': 1}, height=.35, skin=sk('male', 'young', .0), face={'mouth/mouth-angles-down': .1},
    wear=[EY, LA, BR(3), H0('short02', rgb=(110, 74, 44)), C('male_casualsuit01', rgb=(92, 78, 62)), C('shoes03')]),
+ neerja=dict(sex='female', age={'young': 1}, eth=ind, height=.1, skin=sk('female', 'young', .12), face={'mouth/mouth-angles-up': .6, 'head/head-oval': .6, 'chin/chin-width-decr': .3},
+   wear=[EY, LA, BR(10), H0('long01', rgb=(46, 32, 28)), C('female_elegantsuit01', rgb=(28, 42, 82), amt=.85), C('shoes03', rgb=(24, 28, 44))]),
+ crew2=dict(sex='female', age={'young': 1}, eth=ind, height=.05, skin=sk('female', 'young', .24), face={'mouth/mouth-angles-up': .3, 'head/head-round': .3},
+   wear=[EY, LA, BR(10), H0('ponytail01', **blk), C('female_elegantsuit01', rgb=(28, 42, 82), amt=.85), C('shoes03', rgb=(24, 28, 44))]),
+ hj1=dict(sex='male', age={'young': .75, 'old': .25}, eth={'caucasian': .8, 'african': .2}, height=.15, skin=sk('male', 'middleage', .18), face={'head/head-square': .4, 'nose/nose-hump-incr': .4, 'mouth/mouth-angles-down': .5},
+   wear=[EY, LA, BR(7), H0('short02', rgb=(28, 24, 22)), H0('Moustache', rgb=(28, 24, 22)), C('male_casualsuit01', guard=((122, 140, 164), (74, 72, 62))), C('shoes03')]),
+ hj2=dict(sex='male', age={'young': 1}, eth={'caucasian': .75, 'african': .25}, height=.0, skin=sk('male', 'young', .22), face={'head/head-oval': .5, 'mouth/mouth-angles-down': .5},
+   wear=[EY, LA, BR(7), H0('short01', rgb=(26, 22, 20)), H0('Full_beard', rgb=(34, 28, 26)), C('male_casualsuit01', guard=((122, 140, 164), (74, 72, 62))), C('shoes03')]),
+ hj3=dict(sex='male', age={'young': .6, 'old': .4}, eth={'caucasian': .8, 'african': .2}, height=-.1, weight='maxweight', skin=sk('male', 'middleage', .2), face={'head/head-round': .5, 'mouth/mouth-angles-down': .6},
+   wear=[EY, LA, BR(7), H0('short01', rgb=(28, 24, 22)), C('male_casualsuit01', guard=((122, 140, 164), (74, 72, 62))), C('shoes03')]),
+ nk1=dict(sex='female', age={'child': 1}, eth=ind, height=.25, skin=sk('female', 'young', .2), face={'mouth/mouth-angles-down': .3},
+   wear=[EY, LA, BR(10), H0('ponytail01', **blk), C('female_casualsuit01', rgb=(214, 92, 118), amt=.5), C('shoes05')]),
+ nk2=dict(sex='male', age={'child': 1}, eth=ind, height=.3, skin=sk('male', 'young', .25), face={'mouth/mouth-angles-down': .2},
+   wear=[EY, LA, BR(3), H0('short02', **blk), C('male_casualsuit04', tee=((206, 168, 54), (70, 84, 120))), C('shoes06')]),
+ nk3=dict(sex='male', age={'child': 1}, eth={'caucasian': 1}, height=.15, skin=sk('male', 'young', .0), face={'mouth/mouth-angles-down': .2, 'head/head-round': .5},
+   wear=[EY, LA, BR(3), H0('short03', rgb=(150, 108, 62)), C('male_casualsuit04', tee=((60, 128, 120), (96, 82, 66))), C('shoes06')]),
  officer=dict(sex='male', age={'young': .6, 'old': .4}, eth={'caucasian': 1}, height=.2, muscle='maxmuscle', skin=sk('male', 'middleage', .05),
    wear=[EY, LA, BR(7), H0('short02', rgb=(74, 54, 40)), C('male_casualsuit01', rgb=(34, 44, 78)), C('shoes03')]),
  woman=dict(sex='female', age={'young': 1}, eth=ind, skin=sk('female', 'young', .28), face={'mouth/mouth-angles-up': .5},
