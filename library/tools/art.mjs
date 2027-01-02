@@ -1,0 +1,13 @@
+// node tools/art.mjs <fontfile> <pfp.jpg> <banner.jpg> <outdir> "LINE 1" "LINE 2" "tagline"
+import fs from 'fs'; import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [font, pfp, ban, out, a, b, tag] = process.argv.slice(2), d = (f, t) => `data:${t};base64,${fs.readFileSync(f).toString('base64')}`;
+const br = await chromium.launch(), css = `@font-face{font-family:A;src:url(${d(font, 'font/woff2')})}*{margin:0;box-sizing:border-box}body{overflow:hidden}`;
+const shot = async (w, h, html, f, o = {}) => { const p = await br.newPage({ viewport: { width: w, height: h } }); await p.setContent(`<style>${css}</style>${html}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${out}/${f}`, ...o }); await p.close(); };
+const B = d(ban, 'image/jpeg'), P = d(pfp, 'image/jpeg'), bg = `<div style="width:2560px;height:1440px;background:url(${B});background-size:cover;position:relative;overflow:hidden">`;
+const text = `<div style="position:absolute;inset:0;background:radial-gradient(ellipse 620px 430px at 1265px 715px,rgba(20,10,4,.62),rgba(20,10,4,0) 100%)"></div>
+<div style="position:absolute;left:870px;width:790px;top:520px;text-align:center;font-family:A;line-height:1.08;text-transform:uppercase"><div style="font-size:158px;color:#fff;text-shadow:0 6px 0 #1b0f06,0 0 26px rgba(0,0,0,.5)">${a}</div><div style="font-size:158px;color:#ffb51c;text-shadow:0 6px 0 #1b0f06,0 0 26px rgba(0,0,0,.5)">${b}</div><div style="display:inline-block;margin-top:10px;font-size:34px;letter-spacing:3px;color:#061c28;background:#35dcff;padding:5px 20px;border-radius:6px">${tag}</div></div>`;
+const J = { type: 'jpeg', quality: 92 };
+await shot(2560, 1440, bg + text + '</div>', 'banner.jpg', J); await shot(2560, 1440, bg + '</div>', 'banner-no-text.jpg', J);
+await shot(1024, 1024, `<img src="${P}" width=1024>`, 'pfp.png');
+await shot(1600, 560, `<body style="background:#0f0f0f;color:#fff;font-family:Arial"><div style="width:1546px;height:255px;margin:20px auto 0;border-radius:22px;background:url(${out.startsWith('/') ? B : B});overflow:hidden;position:relative"><div style="position:absolute;left:-0px;top:-307px;transform:scale(.6039);transform-origin:0 0;margin-top:0">${bg + text}</div></div></div><div style="display:flex;gap:28px;align-items:center;margin:26px 28px"><img src="${P}" style="width:190px;border-radius:50%"><div><div style="font-size:48px;font-weight:700">${a} ${b}</div><div style="color:#aaa;font-size:24px;margin-top:10px">${tag}</div></div><img src="${P}" style="width:48px;border-radius:50%;margin-left:80px"></div></body>`, 'preview.jpg', J);
+await br.close();
