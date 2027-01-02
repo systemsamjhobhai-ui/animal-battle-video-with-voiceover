@@ -164,3 +164,4 @@ export async function shot(n, o) {
   if (s.gt?.enabled) { const g = s.gt, r = g.render.bind(g); g.render = (...a) => { const H = []; s.scene.traverse(x => { if ((x.userData.fx || x.isPoints) && x.visible) { H.push(x); x.visible = false; } }); r(...a); H.forEach(x => { x.visible = true; }); }; } // particles must not leave AO halos
   return s;
 }
+export { dressStreet, tearing, storm, day, streaks };
