@@ -145,6 +145,11 @@ def skin_img(names, ws):
         o = o + np.asarray(Image.open(d + f).convert('RGB').resize((2048, 2048), Image.LANCZOS), float) * w
     return Image.fromarray(np.clip(o, 0, 255).astype('uint8'))
 
+def lips(im, rgb):
+    """lipstick: the reddest skin, dyed"""
+    if not rgb: return im
+    q = np.asarray(im, float); rd = (q[..., 0] - q[..., 1]) / np.maximum(q[..., 0], 1); t = np.quantile(rd, .988); m = np.clip((rd - t) / (.06 * t + 1e-6) + .3, 0, 1); m = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3)), float)[..., None] / 255 * .7; g = q.mean(-1, keepdims=True); return Image.fromarray(np.clip(q * (1 - m) + g / 120 * np.array(rgb) * m, 0, 255).astype('uint8'))
+
 def build(name, c):
     v = body(c); k = np.ptp(v[:13380, 1]) / np.ptp(BASE[:13380, 1]); g = GLB(); hide = np.zeros(len(v), bool); worn = []
     for it in c['wear']:
@@ -159,7 +164,7 @@ def build(name, c):
     used = [BI[x] for x in BI]
     floor = min([p[:, 1].min() for _, kd, n, _, p in worn if 'hoe' in n or 'oots' in n] + [v[[a for f in bf for a in f[0]], 1].min()])
     shift = np.array([0, -floor, 0]); v += shift
-    g.add('body', mesh(v, bf, H['uvs'][0], HS), g.mat('skin', skin_img(*c['skin']), rough=.55, double=False))
+    g.add('body', mesh(v, bf, H['uvs'][0], HS), g.mat('skin', lips(skin_img(*c['skin']), c.get('lips')), rough=.55, double=False))
     for it, kind, n, d, p in worn:
         p = p + shift; m = d['materials'][0]; td = f'{B}/proxies/{kind}/{n}/'
         im = Image.open(td + (('textures/' + it['tex']) if 'tex' in it else m['mapDiffuse'])) if 'mapDiffuse' in m else None
@@ -316,6 +321,7 @@ ind = {'caucasian': .5, 'african': .2, 'asian': .3}
 def sk(sex, age, dark=.35): return ([f'{age}_caucasian_{sex}', f'{age}_african_{sex}'], [1 - dark, dark])
 EY = dict(id='eyes/HighPolyEyes', tex='brown_eye.png'); LA = dict(id='eyelashes/eyelashes02')
 BR = lambda n: dict(id=f'eyebrows/eyebrow{n:03d}')
+GLAM = {**{f'eyes/{s}-eye-{k}': w for s in 'lr' for k, w in (('scale-incr', .55), ('height2-incr', .35), ('corner2-up', .35), ('bag-decr', .5))}, **{f'cheek/{s}-cheek-bones-incr': .35 for s in 'lr'}, 'head/head-oval': .7, 'head/head-fat-decr': .35, 'head/head-age-decr': .4, 'chin/chin-width-decr': .5, 'chin/chin-height-decr': .25, 'chin/chin-prominent-decr': .2, 'nose/nose-scale-horiz-decr': .5, 'nose/nose-nostrils-width-decr': .4, 'nose/nose-volume-decr': .35, 'nose/nose-hump-decr': .3, 'mouth/mouth-angles-up': .55, 'mouth/mouth-upperlip-volume-incr': .4, 'mouth/mouth-lowerlip-volume-incr': .3, 'mouth/mouth-scale-horiz-decr': .15}
 H0 = lambda n, **k: dict(id='hair/' + n, **k); C = lambda n, **k: dict(id='clothes/' + n, **k)
 blk = dict(rgb=(26, 22, 20), amt=.75)
 P = dict(
@@ -429,8 +435,8 @@ P = dict(
    wear=[EY, LA, BR(10), H0('long01', rgb=(150, 96, 50)), C('shoes03')]),
  kid2=dict(sex='male', age={'child': 1}, eth={'caucasian': 1}, height=.35, skin=sk('male', 'young', .0), face={'mouth/mouth-angles-down': .1},
    wear=[EY, LA, BR(3), H0('short02', rgb=(110, 74, 44)), C('male_casualsuit01', rgb=(92, 78, 62)), C('shoes03')]),
- neerja=dict(sex='female', age={'young': 1}, eth=ind, height=.1, skin=sk('female', 'young', .12), face={'mouth/mouth-angles-up': .6, 'head/head-oval': .6, 'chin/chin-width-decr': .3},
-   wear=[EY, LA, BR(10), H0('long01', rgb=(46, 32, 28)), C('female_elegantsuit01', rgb=(28, 42, 82), amt=.85), C('shoes03', rgb=(24, 28, 44))]),
+ neerja=dict(sex='female', age={'young': 1}, eth=ind, height=.1, skin=sk('female', 'young', .17), face=GLAM,
+   wear=[EY, LA, dict(id='eyebrows/eyebrow001', rgb=(46, 30, 26)), H0('long01', rgb=(44, 30, 26)), C('female_elegantsuit01', rgb=(28, 42, 82), amt=.85), C('shoes03', rgb=(24, 28, 44))]),
  crew2=dict(sex='female', age={'young': 1}, eth=ind, height=.05, skin=sk('female', 'young', .24), face={'mouth/mouth-angles-up': .3, 'head/head-round': .3},
    wear=[EY, LA, BR(10), H0('ponytail01', **blk), C('female_elegantsuit01', rgb=(28, 42, 82), amt=.85), C('shoes03', rgb=(24, 28, 44))]),
  hj1=dict(sex='male', age={'young': .75, 'old': .25}, eth={'caucasian': .8, 'african': .2}, height=.15, skin=sk('male', 'middleage', .18), face={'head/head-square': .4, 'nose/nose-hump-incr': .4, 'mouth/mouth-angles-down': .5},
