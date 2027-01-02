@@ -321,6 +321,8 @@ P = dict(
    wear=[EY, LA, BR(8), H0('short04', rgb=(28, 24, 22)), C('male_elegantsuit01', suit=(30, 34, 44), tie=(120, 24, 30)), C('shoes03')]),
  spg1=dict(sex='male', age={'young': .8, 'old': .2}, eth=ind, muscle='maxmuscle', height=.3, skin=sk('male', 'young', .34), face={'head/head-square': .5, 'chin/chin-width-incr': .4},
    wear=[EY, LA, BR(7), H0('short04', rgb=(24, 21, 20)), H0('Moustache', rgb=(24, 21, 20)), C('male_elegantsuit01', suit=(24, 25, 30), tie=(34, 42, 74)), C('shoes03')]),
+ spgx=dict(sex='male', age={'young': .8, 'old': .2}, eth=ind, muscle='maxmuscle', height=.3, vest=(30, 32, 38), skin=sk('male', 'young', .34), face={'head/head-square': .5, 'chin/chin-width-incr': .4},
+   wear=[EY, LA, BR(7), H0('short04', rgb=(24, 21, 20)), H0('Moustache', rgb=(24, 21, 20)), C('male_elegantsuit01', suit=(24, 25, 30), tie=(34, 42, 74)), C('shoes03')]),
  spg2=dict(sex='male', age={'young': .6, 'old': .4}, eth=ind, muscle='maxmuscle', height=.22, skin=sk('male', 'middleage', .48), face={'head/head-oval': .5, 'nose/nose-hump-incr': .4},
    wear=[EY, LA, BR(3), H0('short04', rgb=(34, 29, 26)), C('male_elegantsuit01', suit=(30, 34, 44), tie=(112, 24, 30)), C('shoes03')]),
  marksman=dict(sex='male', age={'young': 1}, eth={'caucasian': .8, 'asian': .2}, muscle='maxmuscle', height=.15, skin=sk('male', 'young', .12), vest=(34, 36, 38), face={'chin/chin-width-incr': .4},

@@ -29,6 +29,7 @@ const Z = [Math.PI / 2, 0, 0], X = [0, 0, Math.PI / 2];
 const steel = () => mat('#4a4d52', { kind: 'metal', rough: .36, wear: .26, wearColor: '#8d8f92', dirt: .1, rep: 2 });
 const dark = () => mat('#303338', { kind: 'metal', rough: .4, wear: .2, wearColor: '#7c7e80', dirt: .08, rep: 2 });
 const poly = (c = '#2a2c2e') => mat(c, { kind: 'rubber', rough: .62, dirt: .12, rep: 4, bump: .6 });
+const shell = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .55, clearcoat: .18, clearcoatRoughness: .5 });
 const walnut = () => mat('#7a4220', { kind: 'wood', rough: .42, dirt: .12, clearcoat: .35, clearcoatRoughness: .35 });
 const bright = () => mat('#b9bcc0', { kind: 'metal', rough: .28, wear: .2, dirt: .1 });
 
@@ -68,6 +69,36 @@ export const guns = {
     k.box(s, .034, .012, .06, [0, .047, .01]); k.cyl(s, .02, .02, .07, [0, .075, .01], Z); k.cyl(glass('#ff8a50', .5), .017, .017, .004, [0, .075, .045], Z); k.cyl(glass('#4a80b0', .5), .017, .017, .004, [0, .075, -.025], Z); k.cyl(s, .007, .007, .014, [0, .1, .01]);
     k.prof(p, [[.19, -.02], [.235, -.02], [.228, -.1], [.2, -.1]], .026, undefined, .009); k.cyl(s, .011, .012, .08, [.036, .01, .29], Z); k.cyl(glow('#fff3d0', 1.5), .009, .009, .002, [.036, .01, .331], Z);
     return done(k, { grip: [0, -.09, -.085], fore: [0, -.022, .19], butt: [0, -.045, -.35] });
+  },
+  /** FN P90 look: bullpup, thumbhole body, clear magazine lying along the top */
+  p90() {
+    const k = new Kit(5), b = shell('#15171a'), b2 = shell('#22252a'), s = dark(), br = mat('#c79a4a', { kind: 'metal', rough: .28 });
+    k.prof(b, null, .052, undefined, .011, q => { q.moveTo(-.3, -.105); q.quadraticCurveTo(-.308, -.03, -.3, .034); q.lineTo(.09, .034); q.quadraticCurveTo(.118, .03, .124, .006); q.lineTo(.126, -.03); q.quadraticCurveTo(.138, -.055, .132, -.092); q.quadraticCurveTo(.122, -.104, .108, -.094); q.quadraticCurveTo(.1, -.082, .07, -.09); q.quadraticCurveTo(.02, -.104, -.025, -.1); q.quadraticCurveTo(-.05, -.128, -.085, -.134); q.quadraticCurveTo(-.115, -.134, -.13, -.118); q.quadraticCurveTo(-.17, -.1, -.22, -.116); q.quadraticCurveTo(-.27, -.124, -.3, -.105);
+      const h = new THREE.Path(); h.moveTo(-.118, -.03); h.quadraticCurveTo(-.17, -.026, -.196, -.05); h.quadraticCurveTo(-.2, -.082, -.165, -.084); h.quadraticCurveTo(-.13, -.088, -.117, -.07); h.closePath(); const t = new THREE.Path(); t.moveTo(.066, -.032); t.quadraticCurveTo(.0, -.026, -.052, -.032); t.quadraticCurveTo(-.058, -.062, -.036, -.08); t.quadraticCurveTo(.02, -.084, .062, -.07); t.quadraticCurveTo(.08, -.05, .066, -.032); q.holes.push(h, t); });
+    k.prof(b2, [[-.296, .03], [-.296, .05], [.03, .05], [.1, .046], [.114, .028]], .047, undefined, .005); k.box(poly('#101113'), .046, .125, .012, [0, -.034, -.305], undefined, .005);
+    for (let i = 0; i < 9; i++) for (const x of [-1, 1]) k.box(b2, .002, .022, .0028, [x * .0262, -.1, -.066 - i * .0062], [-.25, 0, 0], .0006); for (const z of [-.262, -.21]) for (const x of [-1, 1]) k.cyl(s, .006, .006, .003, [x * .0262, .004, z], X, 20);
+    k.prof(s, [[-.008, -.03], [.004, -.03], [.0, -.05], [.008, -.066], [.002, -.068], [-.01, -.052]], .009, undefined, .002); k.cyl(s, .009, .009, .01, [0, -.075, .0], undefined, 24);
+    const cl = new THREE.MeshPhysicalMaterial({ color: '#8d8674', transparent: true, opacity: .34, roughness: .14, clearcoat: 1, depthWrite: false }), mg = k.box(cl, .05, .031, .335, [0, .068, -.122], undefined, .007); mg.castShadow = false; k.box(b2, .051, .033, .018, [0, .068, -.288], undefined, .004); k.box(b2, .051, .033, .03, [0, .068, .044], undefined, .004);
+    for (let i = 0; i < 25; i++) for (const r of [0, 1]) { const z = .02 - i * .0115 - r * .005, y = .061 + r * .0125; k.cyl(br, .0039, .0039, .028, [-.006, y, z], X, 14); k.cyl(br, .0015, .0029, .011, [.0135, y, z], [0, 0, -Math.PI / 2], 12); } for (let i = 0; i < 6; i++) k.box(b2, .0515, .0325, .0018, [0, .068, .0 - i * .05], undefined, .0005);
+    k.prof(s, [[-.006, .05], [-.0, .098], [.1, .098], [.115, .05], [.1, .05], [.088, .084], [.016, .084], [.01, .05]], .034, undefined, .003); k.cyl(s, .0185, .0185, .085, [0, .117, .048], Z, 40, false); k.cyl(s, .021, .021, .014, [0, .117, .088], Z, 40); k.cyl(s, .021, .021, .012, [0, .117, .008], Z, 40); k.cyl(mat('#6a2c52', { kind: 'metal', rough: .08 }), .0165, .0165, .003, [0, .117, .0952], Z, 40); k.cyl(mat('#1f3550', { kind: 'metal', rough: .08 }), .0155, .0155, .003, [0, .117, .0015], Z, 40);
+    for (const x of [-1, 1]) { k.box(s, .005, .01, .07, [x * .0195, .09, .05], undefined, .001); for (let i = 0; i < 6; i++) k.box(s, .008, .012, .005, [x * .0215, .09, .024 + i * .0105], undefined, .0008); k.box(s, .012, .01, .016, [x * .029, .02, .088], undefined, .002); }
+    k.cyl(s, .0105, .0105, .05, [0, .004, .14], Z); k.cyl(s, .0125, .0115, .036, [0, .004, .18], Z); for (let i = 0; i < 3; i++) for (const a of [0, 1]) k.box(poly('#050505'), a ? .004 : .026, a ? .026 : .004, .005, [0, .004, .17 + i * .0095], undefined, .0008); k.cyl(poly('#020202'), .0036, .0036, .0365, [0, .004, .1801], Z);
+    k.add(new THREE.PlaneGeometry(.06, .015), label((g, w, h) => { g.fillStyle = '#c9ccd0'; g.font = '700 90px "Liberation Sans",Arial'; g.textAlign = 'center'; g.fillText('5.7x28', w / 2, h * .8); }, 512, 128), [.0266, .008, -.15], [0, Math.PI / 2, 0], true);
+    return done(k, { grip: [0, -.08, -.088], fore: [0, -.06, .03], butt: [0, -.03, -.3] });
+  },
+  /** FN F2000 look: one smooth polymer shell, sight shroud on top, magazine behind the grip */
+  f2000() {
+    const k = new Kit(5), b = shell('#15171a'), b2 = shell('#22252a'), s = dark();
+    k.prof(b, null, .058, undefined, .014, q => { q.moveTo(-.37, -.118); q.quadraticCurveTo(-.378, -.04, -.37, .034); q.quadraticCurveTo(-.34, .052, -.28, .054); q.lineTo(.12, .054); q.quadraticCurveTo(.2, .05, .232, .024); q.lineTo(.238, -.022); q.quadraticCurveTo(.225, -.052, .18, -.054); q.quadraticCurveTo(.13, -.056, .11, -.08); q.quadraticCurveTo(.07, -.1, .01, -.1); q.quadraticCurveTo(-.03, -.1, -.045, -.116); q.lineTo(-.062, -.158); q.quadraticCurveTo(-.085, -.17, -.108, -.156); q.quadraticCurveTo(-.11, -.11, -.135, -.082); q.lineTo(-.235, -.082); q.quadraticCurveTo(-.3, -.1, -.37, -.118);
+      const t = new THREE.Path(); t.moveTo(.082, -.046); t.quadraticCurveTo(.02, -.038, -.03, -.044); t.quadraticCurveTo(-.044, -.062, -.026, -.08); t.quadraticCurveTo(.03, -.084, .075, -.074); t.quadraticCurveTo(.095, -.06, .082, -.046); q.holes.push(t); });
+    k.prof(b2, null, .05, undefined, .012, q => { q.moveTo(-.13, .05); q.quadraticCurveTo(-.125, .09, -.1, .104); q.lineTo(-.06, .116); q.lineTo(.065, .12); q.quadraticCurveTo(.095, .118, .1, .09); q.quadraticCurveTo(.12, .07, .15, .05); }); k.cyl(s, .021, .021, .01, [0, .094, .096], Z, 40); k.cyl(mat('#4a2a66', { kind: 'metal', rough: .06 }), .0175, .0175, .003, [0, .094, .1015], Z, 40); k.cyl(poly('#0c0d0e'), .019, .021, .03, [0, .09, -.128], Z, 40);
+    k.box(poly('#101113'), .05, .15, .014, [0, -.042, -.376], undefined, .006); k.prof(b2, [[-.35, .01], [-.16, .01], [-.15, -.002], [-.16, -.03], [-.34, -.05], [-.352, -.03]], .0605, undefined, .003);
+    k.prof(b2, [[.115, .03], [.205, .026], [.21, -.02], [.18, -.036], [.13, -.036], [.11, -.01]], .0615, undefined, .003); for (let i = 0; i < 6; i++) k.box(b, .0632, .004, .05, [0, .016 - i * .0085, .162 - i * .002], undefined, .001);
+    k.box(poly('#08090a'), .012, .02, .05, [.026, .034, .2], undefined, .003); k.box(s, .016, .012, .024, [-.034, .034, .15], undefined, .003);
+    k.cyl(s, .0085, .0085, .1, [0, .004, .28], Z); k.cyl(s, .0115, .0115, .05, [0, .004, .335], Z); for (let i = 0; i < 4; i++) for (const a of [0, 1]) k.box(poly('#050505'), a ? .004 : .0235, a ? .0235 : .004, .006, [0, .004, .32 + i * .0105], undefined, .0006); k.cyl(poly('#020202'), .004, .004, .0505, [0, .004, .3352], Z);
+    const mm = dark(); k.prof(mm, null, .026, undefined, .004, q => { q.moveTo(-.222, -.07); q.lineTo(-.16, -.07); q.quadraticCurveTo(-.158, -.16, -.138, -.238); q.lineTo(-.196, -.252); q.quadraticCurveTo(-.218, -.16, -.222, -.07); }); for (const z of [-.205, -.19, -.175]) for (const x of [-1, 1]) k.tube(mm, [[x * .013, -.085, z], [x * .013, -.15, z + .003], [x * .013, -.225, z + .02]], .0016);
+    k.prof(s, [[.012, -.045], [.024, -.045], [.02, -.06], [.026, -.075], [.02, -.077], [.01, -.062]], .009, undefined, .002); for (let i = 0; i < 8; i++) for (const x of [-1, 1]) k.box(b2, .002, .003, .034, [x * .0292, -.1 - i * .0062, -.078 - i * .0012], [.25, 0, 0], .0006); for (const [z, y] of [[-.3, -.07], [-.1, .02], [.05, .02]]) for (const x of [-1, 1]) k.cyl(s, .005, .005, .003, [x * .0292, y, z], X, 20);
+    return done(k, { grip: [0, -.11, -.078], fore: [0, -.05, .16], butt: [0, -.04, -.37] });
   },
   pistol() {
     const k = new Kit(8), s = dark(), p = poly();
