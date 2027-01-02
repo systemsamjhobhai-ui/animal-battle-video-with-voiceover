@@ -241,9 +241,9 @@ def build(name, c):
             return f
         X = np.abs(v); wl, el = J('wrist.L'), J('lowerarm01.L'); d_ = (wl - el) / np.linalg.norm(wl - el); al = (np.c_[X[:, 0], v[:, 1:]] - wl) @ d_; ar = smooth(arm, tg, 10); one = np.ones(len(v))
         legs = [f for f in tg if all(arm[a] < .3 and v[a, 1] < hip + .6 for a in f[0])]; body_ = [f for f in tg if all(v[a, 1] > hip - 1.2 for a in f[0])]; zn = J('neck01')[2]
-        kv = puff(sg, .1, 2); lo_ = c.get('low', c['kurta']); ft = J('foot.L')[1]
+        kv = puff(sg, .08 + .4 * np.clip((hip + .1 - v[:, 1:2]) / 1.4, 0, 1) if c.get('dhoti') else .1, 3 if c.get('dhoti') else 2); lo_ = c.get('low', c['kurta']); ft = J('foot.L')[1]
         if c.get('sari'): put('kurta_low', sg, puff(sg, .12, 2), c['sari'], 11, [v[:, 1] - ft - .25])
-        elif c.get('dhoti'): put('kurta_low', sg, kv, c['kurta'], 11, [kv[:, 1] - knee - 1.5]); put('churidar', legs, puff(legs, .3, 7), lo_, 13, [v[:, 1] - ft - c['dhoti']])
+        elif c.get('dhoti'): put('kurta_low', sg, kv, c['kurta'], 11, [kv[:, 1] - knee - 1.5]); put('churidar', legs, puff(legs, .24, 7), lo_, 13, [v[:, 1] - ft - c['dhoti']])
         else: put('kurta_low', sg, kv, c['kurta'], 11, [kv[:, 1] - knee + .35]); put('churidar', legs, puff(legs, .06, 1), lo_, 13, [v[:, 1] - ft - .15])
         put('kurta_top', body_, puff(body_, .16, 3), c['kurta'], 12, [np.where(arm > .3, -c.get('sleeve', .12) - al, 1), v[:, 1] - hip + .3] + ([np.maximum((X[:, 0] - .72) * 2, np.where(v[:, 2] > J('neck01')[2], neck - .55 - 1.1 * np.clip(.3 - X[:, 0], 0, 1) - v[:, 1], neck + .05 - v[:, 1]))] if c.get('open') else []))
         jt = [f for f in tg if all(v[a, 1] > hip - 2.2 and (v[a, 1] > hip or arm[a] < .3) for a in f[0])]; jv = puff(jt, .3, 6); a2 = smooth(ar, tg, 40); rn = np.hypot(jv[:, 0], (jv[:, 2] - zn) * .9)
