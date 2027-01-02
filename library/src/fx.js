@@ -14,17 +14,17 @@ export function puffs(s, n, f, { color = '#6b5a48', lit = '#e8c79a', add = false
   return t => { m.uniforms.t.value = t; m.uniforms.k.value = h / (2 * Math.tan(s.cam.fov * Math.PI / 360)); for (let i = 0; i < n; i++) { const q = f(i, t); if (!q) { A[i * 4 + 1] = 0; continue; } P.set([q[0], q[1], q[2]], i * 3); A[i * 4] = q[3]; A[i * 4 + 1] = q[4]; A[i * 4 + 2] = q[5] || 0; } g.attributes.position.needsUpdate = g.attributes.a.needsUpdate = true; };
 }
 /** fireball + smoke + sparks. list: {p:[x,y,z], t, size, v:[drift]} */
-export function blasts(s, list, { per = 34 } = {}) {
+export function blasts(s, list, { per = 34, color = '#2a211b', lit = '#8f6c4c', cool = 3.1, ground = .02 } = {}) {
   const D = list.flatMap(b => Array.from({ length: per }, () => { const d = V(R(-1, 1), R(-.5, 1.2), R(-1, 1)).normalize(); return { b, d, r: Math.pow(rnd(), .5), k: R(.6, 1.2), l: R(.5, 1.3) }; }));
-  const a = puffs(s, D.length, (i, t) => { const { b, d, r, k, l } = D[i], q = t - b.t; if (q < 0) return null; const e = 1 - Math.exp(-q * 7), u = q / (l * 1.3); if (u > 1) return null; const v = b.v || [0, 0, 0]; return [b.p[0] + d.x * r * e * b.size + v[0] * q, b.p[1] + d.y * r * e * b.size + v[1] * q + q * 1.5, b.p[2] + d.z * r * e * b.size + v[2] * q, b.size * k * (.5 + 1.1 * e + q * .7), (1 - u) * .85 * Math.min(1, q * 30), Math.max(0, 1.25 - q * 3.1)]; }, { color: '#2a211b', lit: '#8f6c4c' });
-  const sp = sparks(s, list.flatMap(b => Array.from({ length: 42 }, () => { const d = V(R(-1, 1), R(-.1, 1.3), R(-1, 1)).normalize().multiplyScalar(b.size * R(2, 6.5)), v = b.v || [0, 0, 0]; return { p: b.p, v: [d.x + v[0], d.y + v[1], d.z + v[2]], t: b.t, l: R(.3, 1) }; })));
+  const a = puffs(s, D.length, (i, t) => { const { b, d, r, k, l } = D[i], q = t - b.t; if (q < 0) return null; const e = 1 - Math.exp(-q * 7), u = q / (l * 1.3); if (u > 1) return null; const v = b.v || [0, 0, 0]; return [b.p[0] + d.x * r * e * b.size + v[0] * q, b.p[1] + d.y * r * e * b.size + v[1] * q + q * 1.5, b.p[2] + d.z * r * e * b.size + v[2] * q, b.size * k * (.5 + 1.1 * e + q * .7), (1 - u) * .85 * Math.min(1, q * 30), Math.max(0, 1.25 - q * cool)]; }, { color, lit });
+  const sp = sparks(s, list.flatMap(b => Array.from({ length: 42 }, () => { const d = V(R(-1, 1), R(-.1, 1.3), R(-1, 1)).normalize().multiplyScalar(b.size * R(2, 6.5)), v = b.v || [0, 0, 0]; return { p: b.p, v: [d.x + v[0], d.y + v[1], d.z + v[2]], t: b.t, l: R(.3, 1) }; })), { ground });
   const L = list.slice(0, 2).map(b => { const l = new THREE.PointLight('#ff9a40', 0, b.size * 14, 1.6); l.position.set(...b.p); s.scene.add(l); return [l, b]; });
   return t => { a(t); sp(t); L.forEach(([l, b]) => { const q = t - b.t; l.intensity = q > 0 ? 260 * b.size * Math.exp(-q * 5) : 0; }); };
 }
 /** glowing streaks. list: {p, v, t, l (life)} */
-export function sparks(s, list, { color = [5, 2.1, .5], w = .018, g = 7, len = .05 } = {}) {
+export function sparks(s, list, { color = [5, 2.1, .5], w = .018, g = 7, len = .05, ground = .02 } = {}) {
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(...color) }), list.length); im.frustumCulled = false; im.userData.fx = 1; s.scene.add(im); const d = V();
-  return t => { list.forEach((o, i) => { const q = t - o.t, k = q > 0 && q < o.l ? 1 - q / o.l : 0; if (!k) { O.scale.setScalar(0); O.updateMatrix(); im.setMatrixAt(i, O.matrix); return; } d.set(o.v[0], o.v[1] - g * q, o.v[2]); O.position.set(o.p[0] + o.v[0] * q, Math.max(.02, o.p[1] + o.v[1] * q - g * q * q / 2), o.p[2] + o.v[2] * q); const L = d.length() * len; O.quaternion.setFromUnitVectors(Z, d.normalize()); O.scale.set(w * (.3 + .7 * k), w * (.3 + .7 * k), Math.max(L, w)); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.instanceMatrix.needsUpdate = true; };
+  return t => { list.forEach((o, i) => { const q = t - o.t, k = q > 0 && q < o.l ? 1 - q / o.l : 0; if (!k) { O.scale.setScalar(0); O.updateMatrix(); im.setMatrixAt(i, O.matrix); return; } d.set(o.v[0], o.v[1] - g * q, o.v[2]); O.position.set(o.p[0] + o.v[0] * q, Math.max(ground, o.p[1] + o.v[1] * q - g * q * q / 2), o.p[2] + o.v[2] * q); const L = d.length() * len; O.quaternion.setFromUnitVectors(Z, d.normalize()); O.scale.set(w * (.3 + .7 * k), w * (.3 + .7 * k), Math.max(L, w)); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.instanceMatrix.needsUpdate = true; };
 }
 /** tumbling glass. f(i) -> {p, v, t} */
 export function glass(s, n, f, size = [.04, .22]) {

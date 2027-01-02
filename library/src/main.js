@@ -32,6 +32,7 @@ const S = {
     rows.forEach((r, i) => r.forEach((n, j) => { const o = more[n](); o.position.set(((j + .5) / r.length - .5) * ws[i], 0, zs[i]); o.rotation.y = n === 'bicycle' ? 1.25 : .3 - j * .15; s.scene.add(o); }));
     s.cam.fov = 28; s.cam.updateProjectionMatrix(); s.cam.position.set(0, 3.3, 9.3); s.cam.lookAt(0, .88, -.4); return s; },
   async spgfilm() { return (await import('./spgfilm.js')).shot(q.get('n'), { W, H }); },
+  async af1film() { return (await import('./af1film.js')).shot(q.get('n'), { W, H }); },
   async af1() { return (await import('./airforce.js')).shot(q.get('n'), { W, H }); },
   async spg() { return (await import('./spg.js')).shot(q.get('n'), { W, H }); },
   async pm() { return (await import('./pmfilm.js')).shot(q.get('n'), { W, H }); },
